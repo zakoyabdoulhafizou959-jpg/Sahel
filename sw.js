@@ -1,4 +1,4 @@
-const CACHE_NAME = "sahel-pwa-v2";
+const CACHE_NAME = "sahel-pwa-v3";
 const APP_FILES = [
   "./",
   "./index.html",
