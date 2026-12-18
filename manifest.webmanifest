@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "Sahel — Littérature & Niger",
+  "short_name": "Sahel",
+  "description": "Littérature africaine et culture générale du Niger.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf8f1",
+  "theme_color": "#0e5a41",
+  "icons": [
+    {
+      "src": "./assets/sahel-icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/sahel-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
