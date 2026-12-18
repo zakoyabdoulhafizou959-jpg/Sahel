@@ -321,7 +321,6 @@ textarea.ed:focus{border-color:var(--e);box-shadow:0 0 0 3px var(--pc)}
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
           <label style="display:flex;align-items:center;justify-content:space-between;background:var(--sc);border-radius:14px;padding:8px 12px"><span style="font-size:13px">Fond</span><input type="color" data-col="bg"></label>
           <label style="display:flex;align-items:center;justify-content:space-between;background:var(--sc);border-radius:14px;padding:8px 12px"><span style="font-size:13px">Cartes</span><input type="color" data-col="sf"></label>
-          <label style="display:flex;align-items:center;justify-content:space-between;background:var(--sc);border-radius:14px;padding:8px 12px"><span style="font-size:13px">Texte</span><input type="color" data-col="on"></label>
           <label style="display:flex;align-items:center;justify-content:space-between;background:var(--sc);border-radius:14px;padding:8px 12px"><span style="font-size:13px">Primaire</span><input type="color" data-col="p"></label>
           <label style="display:flex;align-items:center;justify-content:space-between;background:var(--sc);border-radius:14px;padding:8px 12px"><span style="font-size:13px">Accent</span><input type="color" data-col="e"></label>
         </div>
@@ -695,20 +694,16 @@ function hexA(hex,a){
 function applyColors(themeKey){
   const r=document.documentElement.style;
   const c=J("sahel_custom",null);
-  if(c&&c.bg&&c.sf&&c.on&&c.p&&c.e){
-    r.setProperty("--bg",c.bg);r.setProperty("--sf",c.sf);r.setProperty("--on",c.on);
-    r.setProperty("--p",c.p);r.setProperty("--e",c.e);
-    r.setProperty("--ov",hexA(c.on,.62));
-    r.setProperty("--ol",hexA(c.on,.14));
-    r.setProperty("--sc",hexA(c.on,.06));
-    return;
-  }
-  const p=PALETTES[themeKey]||PALETTES.emerald;
+  const p=(dark?PALETTES.night:(PALETTES[themeKey]||PALETTES.emerald));
   r.setProperty("--bg",p.bg);r.setProperty("--sf",p.sf);r.setProperty("--on",p.on);
   r.setProperty("--p",p.p);r.setProperty("--e",p.e);
   r.setProperty("--ov",hexA(p.on,.62));
   r.setProperty("--ol",hexA(p.on,.14));
   r.setProperty("--sc",hexA(p.on,.06));
+  if(c&&c.bg&&c.sf&&c.p&&c.e){
+    r.setProperty("--bg",c.bg);r.setProperty("--sf",c.sf);
+    r.setProperty("--p",c.p);r.setProperty("--e",c.e);
+  }
 }
 
 /* ==================== ÉTAT ==================== */
@@ -1079,14 +1074,14 @@ function init(){
     inp.oninput=e=>{
       const cs=getComputedStyle(document.documentElement);
       let c=J("sahel_custom",null);
-      if(!c||!c.bg)c={bg:cs.getPropertyValue("--bg").trim()||"#faf8f1",sf:cs.getPropertyValue("--sf").trim()||"#ffffff",on:cs.getPropertyValue("--on").trim()||"#16201b",p:cs.getPropertyValue("--p").trim()||"#0e5a41",e:cs.getPropertyValue("--e").trim()||"#1f9d6e"};
+      if(!c||!c.bg)c={bg:cs.getPropertyValue("--bg").trim()||"#faf8f1",sf:cs.getPropertyValue("--sf").trim()||"#ffffff",p:cs.getPropertyValue("--p").trim()||"#0e5a41",e:cs.getPropertyValue("--e").trim()||"#1f9d6e"};
       c[inp.dataset.col]=e.target.value;
       ls.set("sahel_custom",JSON.stringify(c));
       applyColors(currentTheme);
     };
   });
   const rc=$("#reset-colors");
-  if(rc)rc.onclick=()=>{ls.removeItem("sahel_custom");currentTheme="emerald";applyColors("emerald");renderPalettes();syncColorPickers();snack("Couleurs réinitialisées")};
+  if(rc)rc.onclick=()=>{ls.removeItem("sahel_custom");currentTheme=dark?"night":"emerald";applyColors(currentTheme);renderPalettes();syncColorPickers();snack("Couleurs réinitialisées")};
 
   /* Font & rate */
   const fsr=$("#fsr");if(fsr)fsr.oninput=e=>setFont(e.target.value);
