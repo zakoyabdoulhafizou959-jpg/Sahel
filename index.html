@@ -128,7 +128,13 @@ nav button.on .ms{animation:bn .55s}
 .tools .sp{flex:1}
 .lb{display:flex;align-items:center;gap:8px;font:900 16px Roboto;color:var(--p);margin:22px 4px 8px}
 .tx{background:var(--sf);border:1.5px solid var(--ol);border-radius:22px;padding:16px 18px;font-size:18.5px;font-weight:700;line-height:1.8;word-wrap:break-word;overflow-wrap:break-word;height:auto;white-space:normal;transition:border-color .2s,background .2s}
-.tx.speaking{border-color:var(--e);background:var(--pc)}
+.tx.speaking{border-color:var(--e);box-shadow:0 0 0 2px var(--pc)}
+.tx.read{background:var(--gc);border-color:var(--g)}
+.lit-part{margin-top:16px}
+.lit-part .lb{margin-top:0}
+.lit-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lit-actions .chip{height:38px;padding:0 12px;font-size:13px}
+.lit-select{margin:12px 0}
 #ph{font-size:21px;font-style:italic;color:var(--p);font-weight:700}
 .virtue{background:var(--gc);border-radius:22px;padding:16px 18px;margin-top:20px;display:flex;gap:12px;color:var(--on);font-size:16px;font-weight:700}
 .virtue .ms{color:var(--g)}
@@ -333,7 +339,8 @@ textarea.ed:focus{border-color:var(--e);box-shadow:0 0 0 3px var(--pc)}
         <li>Les 4 cartes d'accueil ouvrent chaque module.</li>
         <li>La barre du bas permet de naviguer entre les écrans.</li>
         <li>Dans <b>Culture Niger</b>, touchez <b>Tout écouter</b> pour écouter tous les événements de la catégorie.</li>
-        <li>Un texte peut être écouté en touchant le 🔊.</li>
+        <li>Dans les fonctions littéraires, sélectionnez un passage puis touchez <b>Lire la sélection</b>, ou utilisez <b>Écouter</b> sous un texte.</li>
+        <li>Touchez <b>Marquer lu</b> pour colorer un texte déjà révisé ; votre choix est conservé.</li>
         <li>Les notes personnelles sont sauvegardées automatiquement.</li>
       </ul>
       <h3>À propos</h3>
@@ -346,11 +353,11 @@ textarea.ed:focus{border-color:var(--e);box-shadow:0 0 0 3px var(--pc)}
 <div id="detail" class="ov" role="dialog" aria-modal="true"><div class="dw">
   <div class="bar"><button class="ib rip" id="back" aria-label="Retour"><span class="ms">arrow_back</span></button><span class="tag c-fn" id="dcat"></span><span id="dcnt" class="sub" style="margin:0 8px"></span><button class="ib rip" id="dfav" aria-label="Favori"><span class="ms">favorite</span></button><button class="ib rip" id="dcopy" aria-label="Copier"><span class="ms">content_copy</span></button></div>
   <div class="hero" id="hero"><div class="pill"><span class="ms f">local_library</span><span id="hauteur"></span></div><h3 id="htitre"></h3><div class="ar" id="har"></div></div>
-  <div class="tools"><button class="ib rip" id="fm" aria-label="Réduire" style="background:var(--sf);border:1.5px solid var(--ol)"><span class="ms">text_decrease</span></button><button class="ib rip" id="fp" aria-label="Agrandir" style="background:var(--sf);border:1.5px solid var(--ol)"><span class="ms">text_increase</span></button></div>
-  <div id="bamorce"><h3 class="lb"><span class="ms">campaign</span>Phrase d'amorce</h3><p id="pamorce" class="tx"></p></div>
-  <div id="bex"><h3 class="lb"><span class="ms">lightbulb</span>Explication</h3><p id="pex" class="tx"></p></div>
-  <div id="bexm"><h3 class="lb"><span class="ms">menu_book</span>Exemple africain</h3><p id="pexm" class="tx"></p></div>
-  <div id="bcon"><h3 class="lb"><span class="ms">arrow_forward</span>Connecteur</h3><p id="pcon" class="tx"></p></div>
+  <div class="tools"><button class="ib rip" id="fm" aria-label="Réduire" style="background:var(--sf);border:1.5px solid var(--ol)"><span class="ms">text_decrease</span></button><button class="ib rip" id="fp" aria-label="Agrandir" style="background:var(--sf);border:1.5px solid var(--ol)"><span class="ms">text_increase</span></button><button class="chip rip lit-select" onclick="speakSelection('detail')"><span class="ms" style="font-size:18px">record_voice_over</span>Lire la sélection</button></div>
+  <div id="bamorce"></div>
+  <div id="bex"></div>
+  <div id="bexm"></div>
+  <div id="bcon"></div>
   <div class="virtue"><span class="ms">workspace_premium</span><div><span id="dvirt"></span><br><b id="dsrc"></b></div></div>
 </div>
 <div class="dock"><button class="rnd rip" id="prev" aria-label="Précédent"><span class="ms">chevron_left</span></button><button class="fab rip" id="play"><span class="ms pi">play_arrow</span><span class="eq"><i></i><i></i><i></i><i></i></span><span id="pt">Écouter</span></button><button class="rnd rip" id="next" aria-label="Suivant"><span class="ms">chevron_right</span></button></div></div>
@@ -714,6 +721,7 @@ let days=J("sahel_days",[]);if(!Array.isArray(days))days=[];
 let quizHist=J("sahel_quiz",[]);if(!Array.isArray(quizHist))quizHist=[];
 let notes=J("sahel_notes",{});if(typeof notes!=="object"||notes===null)notes={};
 let known=J("sahel_known",{});if(typeof known!=="object"||known===null)known={};
+let readTexts=J("sahel_read_texts",{});if(typeof readTexts!=="object"||readTexts===null)readTexts={};
 let fs=parseFloat(ls.get("sahel_font","1"))||1;
 let rate=+ls.get("sahel_rate","0.9")||.9;
 let speaking=false,lastFav=0;
@@ -826,14 +834,11 @@ function renderReader(){
         <span class="tag" style="background:var(--pc);color:var(--opc)">✍️ ${esc(f.auteur)}</span>
         <span class="tag" style="background:var(--gc);color:var(--g)">📕 ${esc(f.oeuvre)}</span>
       </div>
-      <div class="lb" style="margin-top:18px"><span class="ms">campaign</span>Phrase d'amorce</div>
-      <p class="tx" style="font-size:16px">${esc(f.amorce)}</p>
-      <div class="lb"><span class="ms">lightbulb</span>Explication</div>
-      <p class="tx" style="font-size:16px">${esc(f.explication)}</p>
-      <div class="lb"><span class="ms">menu_book</span>Exemple africain</div>
-      <p class="tx" style="font-size:16px;font-style:italic">${esc(f.exemple)}</p>
-      <div class="lb"><span class="ms">arrow_forward</span>Connecteur</div>
-      <p class="tx" style="font-size:16px;font-weight:900">${esc(f.connecteur)}</p>
+      <button class="chip rip lit-select" onclick="speakSelection('fn-content')"><span class="ms" style="font-size:18px">record_voice_over</span>Lire la sélection</button>
+      ${renderLitText(f,"amorce","campaign","Phrase d'amorce","font-size:16px")}
+      ${renderLitText(f,"explication","lightbulb","Explication","font-size:16px")}
+      ${renderLitText(f,"exemple","menu_book","Exemple africain","font-size:16px;font-style:italic")}
+      ${renderLitText(f,"connecteur","arrow_forward","Connecteur","font-size:16px;font-weight:900")}
       <div class="row" style="gap:8px;margin-top:14px">
         <button class="chip rip" onclick="speak(${JSON.stringify(spoken)},this)"><span class="ms" style="font-size:18px">volume_up</span>Écouter</button>
         <button class="chip rip" onclick="copyText(${JSON.stringify(`${f.titre}\n\n${f.amorce}\n\n${f.explication}\n\n${f.exemple}\n\n${f.connecteur}\n\n— ${f.auteur}, ${f.oeuvre}`)})"><span class="ms" style="font-size:18px">content_copy</span>Copier</button>
@@ -841,12 +846,16 @@ function renderReader(){
       <textarea class="ed" style="min-height:80px;margin-top:14px;font-size:14px" placeholder="Note personnelle…" oninput="saveNote(${f.id},this.value)">${esc(notes["lit_"+f.id]||"")}</textarea>
     </article>`;
 }
+function renderLitText(f,key,icon,label,style=""){
+  const id=`${f.id}_${key}`,read=!!readTexts[id];
+  return `<section class="lit-part"><div class="lb"><span class="ms">${icon}</span>${label}</div><p class="tx lit-text ${read?"read":""}" style="${style}">${esc(f[key])}</p><div class="lit-actions"><button class="chip rip" onclick="speakOne(this.closest('.lit-part').querySelector('.lit-text'))"><span class="ms" style="font-size:18px">volume_up</span>Écouter</button><button class="chip rip" aria-pressed="${read}" onclick="toggleReadText(${f.id},'${key}',this)"><span class="ms" style="font-size:18px">${read?"check_circle":"done"}</span>${read?"Marqué lu":"Marquer lu"}</button></div></section>`;
+}
 function renderFC(){
   const f=deck[fcIdx]||FONCTIONS[0];const fc=$("#fc");if(!fc)return;
   fc.classList.remove("flip");fc.style.transform="";
   const t=$("#fc-title");if(t)t.textContent=f.titre;
   const b=$("#fc-back");
-  if(b)b.innerHTML=`<div style="font:900 12px Roboto;text-transform:uppercase;letter-spacing:.1em;color:var(--p)">Fonction</div><p style="margin:6px 0 12px">${esc(f.fonction)}</p><div style="font:900 12px Roboto;text-transform:uppercase;letter-spacing:.1em;color:var(--g)">Exemple</div><p style="font-style:italic;margin-top:6px">${esc(f.exemple)}</p>`;
+  if(b)b.innerHTML=`<div style="font:900 12px Roboto;text-transform:uppercase;letter-spacing:.1em;color:var(--p)">Fonction</div><p style="margin:6px 0 12px">${esc(f.fonction)}</p><div style="font:900 12px Roboto;text-transform:uppercase;letter-spacing:.1em;color:var(--p)">Phrase d'amorce</div><p style="margin:6px 0 12px">${esc(f.amorce)}</p><div style="font:900 12px Roboto;text-transform:uppercase;letter-spacing:.1em;color:var(--p)">Explication</div><p style="margin:6px 0 12px">${esc(f.explication)}</p><div style="font:900 12px Roboto;text-transform:uppercase;letter-spacing:.1em;color:var(--g)">Exemple africain</div><p style="font-style:italic;margin:6px 0 12px">${esc(f.exemple)}</p><div style="font:900 12px Roboto;text-transform:uppercase;letter-spacing:.1em;color:var(--p)">Connecteur</div><p style="margin:6px 0 12px">${esc(f.connecteur)}</p><p style="font-size:12px;color:var(--ov);margin-top:8px">${esc(f.auteur)} · ${esc(f.oeuvre)}</p>`;
   const s=$("#fc-status");if(s)s.textContent=`${fcIdx+1}/${deck.length} · Maîtrisées ${Object.keys(known).length}/${FONCTIONS.length}`;
 }
 
@@ -863,7 +872,10 @@ function renderDetail(){
   set("#dcat",f.fonction);set("#dcnt",`${vi+1} / ${view.length}`);
   set("#hauteur",f.fonction);set("#htitre",f.titre);
   const har=$("#har");if(har){har.textContent=`${f.auteur} · ${f.oeuvre}`;har.style.fontSize="16px";har.style.direction="ltr";har.style.textAlign="left"}
-  set("#pamorce",f.amorce);set("#pex",f.explication);set("#pexm",f.exemple);set("#pcon",f.connecteur);
+  $("#bamorce").innerHTML=renderLitText(f,"amorce","campaign","Phrase d'amorce");
+  $("#bex").innerHTML=renderLitText(f,"explication","lightbulb","Explication");
+  $("#bexm").innerHTML=renderLitText(f,"exemple","menu_book","Exemple africain");
+  $("#bcon").innerHTML=renderLitText(f,"connecteur","arrow_forward","Connecteur");
   set("#dvirt",`Œuvre : ${f.oeuvre} — ${f.auteur}`);set("#dsrc","Fiche littéraire");
   const fav=favs.includes(f.id);const df=$("#dfav");
   if(df){df.style.color=fav?"var(--r)":"";const m=df.querySelector(".ms");if(m)m.classList.toggle("f",fav)}
@@ -995,6 +1007,23 @@ function toggleFavStr(key,btn){
 window.toggleFav=toggleFav;window.toggleFavStr=toggleFavStr;
 function saveNote(id,val){const k="lit_"+id;if(val.trim())notes[k]=val;else delete notes[k];ls.set("sahel_notes",JSON.stringify(notes))}
 window.speak=speak;window.speakOne=speakOne;window.saveNote=saveNote;
+function speakSelection(containerId){
+  const selection=window.getSelection(),root=$("#"+containerId);
+  if(!selection||!root||!selection.toString().trim()||!root.contains(selection.anchorNode)||!root.contains(selection.focusNode))return snack("Sélectionne d'abord un passage du texte");
+  speak(selection.toString().trim());
+}
+window.speakSelection=speakSelection;
+function toggleReadText(id,key,button){
+  const storageKey=`${id}_${key}`,isRead=!readTexts[storageKey];
+  if(isRead)readTexts[storageKey]=true;else delete readTexts[storageKey];
+  ls.set("sahel_read_texts",JSON.stringify(readTexts));
+  const part=button.closest(".lit-part"),text=part?.querySelector(".lit-text"),icon=button.querySelector(".ms");
+  if(text)text.classList.toggle("read",isRead);
+  if(icon)icon.textContent=isRead?"check_circle":"done";
+  button.setAttribute("aria-pressed",String(isRead));
+  button.lastChild.textContent=isRead?"Marqué lu":"Marquer lu";
+}
+window.toggleReadText=toggleReadText;
 
 function copyText(t){
   if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(t).then(()=>snack("Copié !"),()=>snack("Copie impossible"));
