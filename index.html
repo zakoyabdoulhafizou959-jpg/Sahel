@@ -212,12 +212,10 @@ textarea.ed:focus{border-color:var(--e);box-shadow:0 0 0 3px var(--pc)}
 .diss-preset-option{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--ol);background:var(--bg);color:var(--on);font:750 14px Roboto;text-align:left;line-height:1.25}
 .diss-preset-option.on{border-color:var(--p);background:var(--pc);color:var(--p)}
 
-.themes{display:flex;gap:10px;flex-wrap:wrap}
-.themes button{width:44px;height:44px;border-radius:50%;border:2px solid var(--ol);cursor:pointer;transition:transform .15s}
+.themes{display:flex;gap:8px;flex-wrap:wrap}
+.themes button{width:40px;height:40px;border-radius:50%;border:2px solid var(--ol);cursor:pointer;transition:transform .15s}
 .themes button:active{transform:scale(.9)}
 .themes button.on{border-color:var(--p);box-shadow:0 0 0 3px var(--pc)}
-.theme-swatches{display:flex;gap:8px;flex-wrap:wrap}
-.theme-swatch{min-width:84px;height:54px;border-radius:16px;border:1.5px solid var(--ol);box-shadow:0 4px 12px #0001;display:flex;align-items:flex-end;padding:6px 8px;color:#fff;font:900 11.5px Roboto;text-shadow:0 1px 3px #0009}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -339,7 +337,7 @@ textarea.ed:focus{border-color:var(--e);box-shadow:0 0 0 3px var(--pc)}
     <h2 class="t">Paramètres</h2><p class="sub">Personnalisation &amp; guide pratique</p>
     <div class="lst">
       <div class="li"><span class="ms">palette</span><div>Thème</div><span class="row" style="margin-left:auto"><button class="chip rip" id="tl"><span class="ms" style="font-size:18px">light_mode</span>Clair</button><button class="chip rip" id="td"><span class="ms" style="font-size:18px">dark_mode</span>Sombre</button></span></div>
-      <div class="li" style="flex-direction:column;align-items:stretch;gap:10px"><div class="row"><span>Palettes prédéfinies</span></div><div class="themes" id="palettes"></div><div class="row" style="margin-top:4px"><span>Couleurs de la palette</span></div><div class="theme-swatches" id="paletteSwatches"></div></div>
+      <div class="li" style="flex-direction:column;align-items:stretch;gap:10px"><div class="row"><span>Palettes prédéfinies</span></div><div class="themes" id="palettes"></div></div>
       <div class="li" style="flex-direction:column;align-items:stretch;gap:8px"><div class="row"><span>Taille du texte</span><b id="fsl"></b></div><input type="range" id="fsr" min=".7" max="1.5" step=".1" aria-label="Taille du texte"><div class="ar" style="direction:rtl;font-size:calc(28px*var(--fs,1));text-align:center">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div></div>
       <div class="li" id="speedRow"><span class="ms">speed</span><div>Vitesse de lecture</div><span class="row" style="margin-left:auto"><button class="chip" data-r="0.75">0.75×</button><button class="chip" data-r="0.9">0.9×</button><button class="chip" data-r="1">1×</button></span></div>
     </div>
@@ -695,25 +693,19 @@ const D=FONCTIONS;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const today=()=>new Date().toISOString().slice(0,10);
-const ls={get:(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},remove:(k)=>{try{localStorage.removeItem(k)}catch(e){}}};
+const ls={get:(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const J=(k,d)=>{try{return JSON.parse(ls.get(k,""))??d}catch(e){return d}};
 const byId=id=>D.find(d=>d.id===id);
 const synth=window.speechSynthesis;
 
 /* ==================== PALETTES ==================== */
 const PALETTES={
-  emerald:{name:"Émeraude",bg:"#faf8f1",sf:"#ffffff",on:"#16201b",p:"#0e5a41",e:"#1f9d6e",colors:["#06382A","#0E5A41","#1F9D6E","#D5EFE2","#FAF8F1"]},
-  sahel:{name:"Sahel",bg:"#f6f2eb",sf:"#fffdf9",on:"#1c1917",p:"#9a3412",e:"#0f766e",colors:["#561C24","#6D2522","#C2B7A3","#E8D8C4","#FFFDF9"]},
-  ocean:{name:"Océan",bg:"#f0f5fa",sf:"#ffffff",on:"#0f172a",p:"#1e3a8a",e:"#0ea5e9",colors:["#021C34","#053093","#7DACC4","#C1E9FF","#FFFFFF"]},
-  night:{name:"Nuit",bg:"#0a0f0c",sf:"#121a15",on:"#f0f5f1",p:"#7fd1ae",e:"#34c08a",colors:["#0A0F0C","#121A15","#1E1148","#7FD1AE","#34C08A"]},
-  gold:{name:"Or",bg:"#fdf9ee",sf:"#ffffff",on:"#2a1f06",p:"#92400e",e:"#d97706",colors:["#92400E","#D97706","#F2D98A","#FBF1D8","#FFFFFF"]},
-  violet:{name:"Violet",bg:"#f7f3fc",sf:"#ffffff",on:"#1e1035",p:"#5b21b6",e:"#8b5cf6",colors:["#1E1035","#5B21B6","#8B5CF6","#C18DBF","#F7F3FC"]},
-  midnight:{name:"Nuit bleue",bg:"#0E1B46",sf:"#27425D",on:"#FFFFFF",p:"#27425D",e:"#C18DBF",colors:["#0E1B46","#27425D","#0E1F2E","#C18DBF","#F5C2D8","#D7A9B4"]},
-  coffee:{name:"Café",bg:"#561C24",sf:"#6D2522",on:"#FFFDF9",p:"#561C24",e:"#C2B7A3",colors:["#561C24","#6D2522","#C2B7A3","#E8D8C4","#FFFDF9"]},
-  forest:{name:"Forêt",bg:"#0F2A1D",sf:"#375534",on:"#FFFFFF",p:"#375534",e:"#AFC3B0",colors:["#0F2A1D","#375534","#608070","#AFC3B0","#E3EED4","#FFFFFF"]},
-  berry:{name:"Baies",bg:"#518CCE",sf:"#F57A92",on:"#FFFFFF",p:"#A63527",e:"#1E1148",colors:["#518CCE","#F57A92","#A63527","#8A3F2C","#1E1148"]},
-  arctic:{name:"Arctique",bg:"#021C34",sf:"#053093",on:"#FFFFFF",p:"#053093",e:"#7DACC4",colors:["#021C34","#053093","#7DA6CA","#C1E4FF","#FFFFFF"]},
-  blush:{name:"Rose poudré",bg:"#FFF7F4",sf:"#FFFFFF",on:"#7A3651",p:"#F8A5AE",e:"#F5BFC5",colors:["#F8A5AE","#F5BFC5","#FBDADB","#F7E6D5","#FFFFFF"]}
+  emerald:{name:"Émeraude",bg:"#faf8f1",sf:"#ffffff",on:"#16201b",p:"#0e5a41",e:"#1f9d6e"},
+  sahel:{name:"Sahel",bg:"#f6f2eb",sf:"#fffdf9",on:"#1c1917",p:"#9a3412",e:"#0f766e"},
+  ocean:{name:"Océan",bg:"#f0f5fa",sf:"#ffffff",on:"#0f172a",p:"#1e3a8a",e:"#0ea5e9"},
+  night:{name:"Nuit",bg:"#0a0f0c",sf:"#121a15",on:"#f0f5f1",p:"#7fd1ae",e:"#34c08a"},
+  gold:{name:"Or",bg:"#fdf9ee",sf:"#ffffff",on:"#2a1f06",p:"#92400e",e:"#d97706"},
+  violet:{name:"Violet",bg:"#f7f3fc",sf:"#ffffff",on:"#1e1035",p:"#5b21b6",e:"#8b5cf6"}
 };
 
 /* ====== FONCTIONS THEME (protégées) ====== */
@@ -742,7 +734,7 @@ function applyColors(themeKey){
 
 /* ==================== ÉTAT ==================== */
 let dark=ls.get("sahel_theme")==="dark";
-let currentTheme=ls.get("sahel_palette",(dark?"night":"emerald"));
+let currentTheme=ls.get("sahel_theme")||(dark?"night":"emerald");
 let favs=J("sahel_favs",[]);if(!Array.isArray(favs))favs=[];
 let days=J("sahel_days",[]);if(!Array.isArray(days))days=[];
 let quizHist=J("sahel_quiz",[]);if(!Array.isArray(quizHist))quizHist=[];
@@ -773,8 +765,6 @@ function setDark(v){
   if(tl)tl.classList.toggle("on",!dark);
   if(td)td.classList.toggle("on",dark);
   currentTheme=dark?"night":"emerald";
-  ls.set("sahel_palette",currentTheme);
-  ls.remove("sahel_custom");
   applyColors(currentTheme);
   const mt=document.querySelector('meta[name=theme-color]');
   if(mt){const bg=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(bg)mt.content=bg}
@@ -783,16 +773,7 @@ function setDark(v){
 /* ==================== PALETTES UI ==================== */
 function renderPalettes(){
   const el=$("#palettes");if(!el)return;
-  el.innerHTML=Object.entries(PALETTES).map(([k,p])=>{
-    const gradient=p.colors.map((c,i)=>`${c} ${i*(100/(p.colors.length-1))}%`).join(",");
-    return `<button class="rip ${currentTheme===k?"on":""}" data-k="${k}" title="${p.name}" style="background:linear-gradient(135deg,${gradient})" aria-label="${p.name}"></button>`;
-  }).join("");
-  renderPaletteSwatches();
-}
-function renderPaletteSwatches(){
-  const el=$("#paletteSwatches");if(!el)return;
-  const p=PALETTES[currentTheme]||PALETTES.emerald;
-  el.innerHTML=(p.colors||[]).map(c=>`<span class="theme-swatch" style="background:${c}" title="${c}">${c}</span>`).join("");
+  el.innerHTML=Object.entries(PALETTES).map(([k,p])=>`<button class="rip ${currentTheme===k?"on":""}" data-k="${k}" title="${p.name}" style="background:linear-gradient(135deg,${p.p},${p.e})" aria-label="${p.name}"></button>`).join("");
 }
 function syncColorPickers(){
   const cs=getComputedStyle(document.documentElement);
@@ -1142,8 +1123,7 @@ function init(){
     dark=isDark;
     document.documentElement.classList.toggle("dark",isDark);
     ls.set("sahel_theme",isDark?"dark":"light");
-    ls.set("sahel_palette",k);
-    ls.remove("sahel_custom");
+    ls.removeItem("sahel_custom");
     applyColors(k);renderPalettes();syncColorPickers();
     if(tl)tl.classList.toggle("on",!isDark);
     if(td)td.classList.toggle("on",isDark);
@@ -1162,7 +1142,7 @@ function init(){
     };
   });
   const rc=$("#reset-colors");
-  if(rc)rc.onclick=()=>{ls.remove("sahel_custom");currentTheme=dark?"night":"emerald";applyColors(currentTheme);renderPalettes();syncColorPickers();snack("Couleurs réinitialisées")};
+  if(rc)rc.onclick=()=>{ls.removeItem("sahel_custom");currentTheme=dark?"night":"emerald";applyColors(currentTheme);renderPalettes();syncColorPickers();snack("Couleurs réinitialisées")};
 
   /* Font & rate */
   const fsr=$("#fsr");if(fsr)fsr.oninput=e=>setFont(e.target.value);
