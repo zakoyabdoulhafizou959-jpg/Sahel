@@ -292,9 +292,15 @@ textarea.ed:focus{border-color:var(--e);box-shadow:0 0 0 3px var(--pc)}
     <p class="sub">Compose un plan argumenté avec exemples africains prêts à l'emploi.</p>
     <div class="card" style="cursor:default;animation:none">
       <div class="lb" style="margin-top:0"><span class="ms">topic</span>Sujet</div>
+      <select class="ed" id="diss-presets" aria-label="Choisir un sujet proposé" style="margin-bottom:10px">
+        <option value="">Choisir parmi les sujets proposés…</option>
+      </select>
       <textarea class="ed" id="diss-topic" placeholder="Ex. : « La littérature doit-elle être utile à la société ? »" style="min-height:90px"></textarea>
-      <div class="lb"><span class="ms">checklist</span>Fonctions sélectionnées</div>
-      <div id="diss-checks" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      <small style="display:block;color:var(--ov);font-size:13px;font-weight:700;margin-top:-4px">Les sujets proposés ajoutent une reformulation, une problématique et une annonce de plan à l'introduction.</small>
+      <div id="diss-function-selection">
+        <div class="lb"><span class="ms">checklist</span>Fonctions sélectionnées</div>
+        <div id="diss-checks" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
         <button class="dh-btn rip" id="diss-gen"><span class="ms">edit</span>Générer</button>
         <button class="chip rip" id="diss-tts"><span class="ms" style="font-size:18px">volume_up</span>Écouter</button>
@@ -1032,9 +1038,23 @@ function copyText(t){
 window.copyText=copyText;
 
 /* ==================== DISSERTATION ==================== */
+const DISS_SUJETS=[
+  {id:"engagement",label:"1. L'écrivain et l'engagement",prompt:"L'écrivain doit-il nécessairement s'engager dans les problèmes de son époque ?",insertion:"Le sujet nous invite à réfléchir à la responsabilité de l'écrivain face aux réalités de son temps.",problematique:"L'écrivain doit-il nécessairement prendre position sur les problèmes de son époque, ou peut-il poursuivre d'autres finalités ?",plan:"Nous verrons d'abord que l'engagement permet à l'écrivain de témoigner et de défendre des causes, puis que la littérature peut aussi explorer l'imaginaire, les sentiments et la beauté."},
+  {id:"injustices",label:"2. La littérature contre les injustices",prompt:"La littérature doit-elle dénoncer les injustices de la société ?",insertion:"Cette question porte sur le rôle de la littérature face aux inégalités et aux abus qui traversent la société.",problematique:"La littérature a-t-elle pour mission essentielle de dénoncer les injustices, ou ses fonctions dépassent-elles le combat social ?",plan:"Nous montrerons d'abord que les écrivains peuvent révéler les injustices et éveiller les consciences, avant d'étudier les autres fonctions de la littérature, notamment le divertissement, l'expression de soi et la recherche esthétique."},
+  {id:"divertir",label:"3. La littérature a-t-elle pour seul but de divertir ?",prompt:"La littérature a-t-elle pour seul but de divertir le lecteur ?",insertion:"Le sujet interroge la place du divertissement parmi les fonctions de la littérature.",problematique:"La littérature se limite-t-elle à distraire le lecteur, ou peut-elle également instruire, émouvoir et transformer son regard sur le monde ?",plan:"Nous verrons d'abord que la littérature procure du plaisir et favorise l'évasion, puis qu'elle remplit aussi des fonctions éducatives, critiques et esthétiques."},
+  {id:"voix",label:"4. L'écrivain africain et la voix confisquée",prompt:"« L'écrivain africain écrit pour restituer une voix confisquée. » — Calixthe Beyala, Lettre d'une Africaine à ses sœurs occidentales (1995). Consigne : Expliquez et discutez cette affirmation à partir d'œuvres littéraires lues ou étudiées.",insertion:"Calixthe Beyala affirme dans Lettre d'une Africaine à ses sœurs occidentales (1995) : « L'écrivain africain écrit pour restituer une voix confisquée. »",problematique:"La littérature africaine a-t-elle pour mission de faire entendre les voix réduites au silence, ou répond-elle également à d'autres aspirations ?",plan:"Nous montrerons d'abord comment l'écrivain africain porte la mémoire et les revendications de ceux qui sont privés de parole, puis nous verrons que son œuvre explore aussi des expériences individuelles et des préoccupations universelles."},
+  {id:"miroir",label:"5. Le roman, miroir du monde",prompt:"« Le roman est un miroir qui se promène le long d'une route. » — Stendhal. Consigne : Discutez cette affirmation.",insertion:"Stendhal compare le roman à « un miroir qui se promène le long d'une route », soulignant ainsi son rapport au réel.",problematique:"Le roman se contente-t-il de reproduire fidèlement la société, ou transforme-t-il aussi le réel par le regard et l'imagination de l'écrivain ?",plan:"Nous verrons d'abord que le roman représente les individus et la société de son temps, puis qu'il ne constitue jamais un simple reflet, puisqu'il sélectionne, interprète et réinvente la réalité."},
+  {id:"doctrine",label:"6. L'art et les doctrines",prompt:"« L'œuvre d'art ne doit servir de chair à aucune doctrine sous peine de déchoir. » — Gustave Flaubert. Consigne : Expliquez et discutez cette affirmation.",insertion:"Gustave Flaubert soutient que « l'œuvre d'art ne doit servir de chair à aucune doctrine sous peine de déchoir ».",problematique:"L'œuvre d'art doit-elle rester indépendante de toute doctrine, ou peut-elle défendre des idées sans perdre sa valeur esthétique ?",plan:"Nous examinerons d'abord les risques d'une œuvre réduite à la propagande, puis nous montrerons que l'art peut porter un engagement tout en préservant sa liberté de création."},
+  {id:"plume-epee",label:"7. La plume, une épée",prompt:"Un écrivain négro-africain écrit : « Ma plume est mon épée. Elle me permet de me défendre et de défendre les autres. » En vous appuyant sur les œuvres lues et étudiées, expliquez et discutez ce point de vue.",insertion:"Un écrivain négro-africain compare sa plume à une épée : « Ma plume est mon épée. Elle me permet de me défendre et de défendre les autres. »",problematique:"L'écriture est-elle avant tout une arme pour se défendre et défendre autrui, ou peut-elle aussi poursuivre des buts indépendants du combat ?",plan:"Nous montrerons d'abord que l'écriture peut dénoncer les oppressions et défendre les opprimés, puis qu'elle répond aussi à des besoins d'expression personnelle, de création et de beauté."},
+  {id:"hugo",label:"8. Victor Hugo : parler de soi et parler des autres",prompt:"Victor Hugo affirme : « Quand je vous parle de moi, je vous parle de vous. » Montrez d'abord dans quel sens la plume du poète est orientée vers sa propre personne, ensuite qu'elle peut militer et enfin qu'elle reflète la beauté.",insertion:"Victor Hugo affirme : « Quand je vous parle de moi, je vous parle de vous. » Cette formule rapproche l'expérience personnelle du poète de celle de ses lecteurs.",problematique:"Comment la poésie peut-elle partir de l'expérience intime du poète, s'ouvrir aux combats collectifs et célébrer la beauté ?",plan:"Nous montrerons d'abord que la plume du poète est orientée vers sa propre personne, ensuite qu'elle peut militer, et enfin qu'elle reflète et célèbre la beauté.",sections:[{titre:"I. Une poésie tournée vers soi",texte:"Par le lyrisme, le poète confie ses émotions, ses souvenirs et ses épreuves personnelles. Cette parole intime peut toucher le lecteur, qui reconnaît en elle une expérience humaine partagée."},{titre:"II. Une plume militante",texte:"En prenant position face aux injustices, aux guerres ou aux misères, le poète transforme sa voix en parole collective et invite à agir."},{titre:"III. Une célébration de la beauté",texte:"Le travail des images, du rythme et des sonorités donne forme au beau, qu'il soit puisé dans la nature, les êtres ou les mots."}]},
+  {id:"connaissance",label:"9. Philosophie : la connaissance et le visible",prompt:"Doit-on limiter la connaissance à ce que l'on voit ?",insertion:"La question posée invite à examiner la place de l'observation sensible dans la recherche de la connaissance.",problematique:"La connaissance peut-elle se réduire à ce qui est directement visible, ou exige-t-elle aussi le raisonnement et l'examen de réalités invisibles ?",plan:"Nous verrons d'abord que l'observation du monde visible constitue une source importante de connaissance, puis que les sens ne suffisent pas et que la raison permet d'accéder à ce qui échappe à la vue.",sections:[{titre:"I. Le visible, un point de départ pour connaître",texte:"L'observation permet de recueillir des faits, de comparer les phénomènes et de mettre à l'épreuve certaines idées. La vue est donc une source précieuse de connaissance, surtout lorsqu'elle est soutenue par une démarche méthodique."},{titre:"II. Dépasser les limites des sens",texte:"Les apparences peuvent être trompeuses et une grande partie du réel n'est pas directement visible. Le raisonnement, l'expérience scientifique et l'interprétation permettent d'expliquer ce que les sens seuls ne révèlent pas."}]}
+];
+
 function renderDiss(){
   const el=$("#diss-checks");if(!el)return;
   el.innerHTML=FONCTIONS.map(f=>`<label class="chip rip" style="cursor:pointer;gap:4px"><input type="checkbox" data-id="${f.id}" ${f.id<=3?"checked":""} style="margin:0">${esc(f.court)}</label>`).join("");
+  const presets=$("#diss-presets");
+  if(presets)presets.innerHTML=`<option value="">Choisir parmi les sujets proposés…</option>`+DISS_SUJETS.map(s=>`<option value="${s.id}">${esc(s.label)}</option>`).join("");
 }
 
 /* ==================== QUIZ ==================== */
@@ -1201,14 +1221,28 @@ function init(){
   };
 
   /* Dissertation */
-  const dg=$("#diss-gen"),dt=$("#diss-tts"),dc=$("#diss-copy");
+  const dg=$("#diss-gen"),dt=$("#diss-tts"),dc=$("#diss-copy"),dp=$("#diss-presets"),dtopic=$("#diss-topic");
+  const setDissSubject=()=>{const sujet=DISS_SUJETS.find(s=>s.id===dp?.value);const fs=$("#diss-function-selection");if(fs)fs.hidden=!!sujet?.sections};
+  if(dp)dp.onchange=()=>{const sujet=DISS_SUJETS.find(s=>s.id===dp.value);if(dtopic&&sujet)dtopic.value=sujet.prompt;setDissSubject()};
+  if(dtopic)dtopic.oninput=()=>{if(dp&&DISS_SUJETS.some(s=>s.id===dp.value&&s.prompt!==dtopic.value.trim())){dp.value="";setDissSubject()}};
   if(dg)dg.onclick=()=>{
     const sel=$$("#diss-checks input:checked").map(i=>FONCTIONS.find(f=>f.id==i.dataset.id)).filter(Boolean);
-    if(!sel.length)return snack("Sélectionne au moins une fonction");
-    const topic=$("#diss-topic")?.value.trim()||"";
-    let txt=`INTRODUCTION\n\nDepuis toujours, la littérature accompagne les sociétés. ${topic?`Le sujet « ${topic} » invite à interroger le rôle de l'écrivain.`:`Il convient d'interroger les fonctions de l'œuvre littéraire.`}\n\n`;
-    sel.forEach((f,i)=>{txt+=`${i+1}. ${f.titre.toUpperCase()}\n\n${f.amorce} ${f.explication} ${f.exemple} ${f.connecteur}\n\n`});
-    txt+=`CONCLUSION\n\nEn somme, ces fonctions montrent que l'écrivain unit l'art, la conscience et la vie en société.`;
+    const topic=dtopic?.value.trim()||"",sujet=DISS_SUJETS.find(s=>s.id===dp?.value);
+    if(!sujet?.sections&&!sel.length)return snack("Sélectionne au moins une fonction");
+    const amorce=sujet?.id==="connaissance"
+      ?"Depuis toujours, l'être humain cherche à comprendre le monde qui l'entoure. Pour y parvenir, il observe les phénomènes, interroge ses perceptions et mobilise sa raison."
+      :"Née d'un cri du cœur, la littérature a toujours accompagné les sociétés humaines dans leurs joies comme dans leurs douleurs. À travers les époques, elle s'est imposée non seulement comme un miroir du monde, mais aussi comme une voix qui éclaire et interpelle.";
+    const insertion=sujet?.insertion||(topic?`C'est dans cette perspective que le sujet « ${topic} » nous invite à réfléchir aux fonctions de la littérature.`:"C'est dans cette perspective que nous pouvons interroger les différentes fonctions de la littérature.");
+    const problematique=sujet?.problematique||(topic?"Cependant, la littérature se limite-t-elle à la fonction évoquée dans le sujet, ou remplit-elle également d'autres rôles essentiels ?":"Cependant, la littérature a-t-elle une seule fonction, ou en remplit-elle plusieurs ?");
+    const plan=sujet?.plan||"Nous montrerons d'abord que la littérature peut répondre à la fonction évoquée dans le sujet, puis qu'elle remplit également d'autres rôles essentiels.";
+    let txt=`INTRODUCTION\n\n${amorce}\n\n${insertion}\n\n${problematique}\n\n${plan}\n\n`;
+    if(sujet?.sections){
+      txt+=`DÉVELOPPEMENT\n\n`;
+      sujet.sections.forEach(section=>{txt+=`${section.titre}\n\n${section.texte}\n\n`});
+    }else sel.forEach((f,i)=>{txt+=`${i+1}. ${f.titre.toUpperCase()}\n\n${f.amorce} ${f.explication} ${f.exemple} ${f.connecteur}\n\n`});
+    txt+=sujet?.id==="connaissance"
+      ?`CONCLUSION\n\nAinsi, la vue ouvre une première voie vers la connaissance, mais la confrontation des perceptions avec la raison permet d'en dépasser les limites.`
+      :`CONCLUSION\n\nEn somme, ces fonctions montrent que l'écrivain unit l'art, la conscience et la vie en société.`;
     const raw=$("#diss-raw");if(raw)raw.value=txt;
     const pv=$("#diss-preview");if(pv){pv.hidden=false;pv.innerHTML=txt.split("\n\n").map(p=>p.length<80&&!p.includes(".")?`<h3 style="font:900 18px Roboto;color:var(--p);margin:18px 0 6px">${esc(p)}</h3>`:`<p class="tx" style="font-size:15px;margin-bottom:10px;cursor:pointer;white-space:normal;word-wrap:break-word" onclick="speakOne(this)">${esc(p)}</p>`).join("")}
     bump();snack("Dissertation générée");
