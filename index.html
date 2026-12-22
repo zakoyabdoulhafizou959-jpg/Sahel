@@ -752,6 +752,7 @@ const NIGER = [
 ];
 
 const QUIZ_PASS_SCORE=20;
+const QUIZ_FORMAT_VERSION="written-choice-mixed-v3";
 const QUIZ_LEVELS=[
   {id:1,label:"Débutant",unlock:0},
   {id:2,label:"Moyen",unlock:10},
@@ -1303,6 +1304,11 @@ function normalizeQuizAnswer(value){
     .replace(/\s+/g," ")
     .trim();
 }
+function canonicalQuizAnswer(value){
+  let normalized=normalizeQuizAnswer(value);
+  normalized=normalized.replace(/^(l|la|le|les|un|une|des|au|aux)\s+/, "");
+  return normalized;
+}
 function quizCorrectAnswer(question){
   if(typeof question.answer==="string"&&question.answer.trim())return question.answer;
   if(Array.isArray(question.o)&&Number.isInteger(question.a)&&question.o[question.a])return question.o[question.a];
@@ -1315,17 +1321,22 @@ function quizCorrectOptionIndex(question){
   return expected&&Array.isArray(question.o)?question.o.findIndex(option=>normalizeQuizAnswer(option)===expected):-1;
 }
 function quizAnswerIsCorrect(given,question){
-  const expected=normalizeQuizAnswer(quizCorrectAnswer(question));
+  const expected=canonicalQuizAnswer(quizCorrectAnswer(question));
   if(expected==="")return false;
-  const normalizedGiven=normalizeQuizAnswer(given);
+  const normalizedGiven=canonicalQuizAnswer(given);
   if(normalizedGiven===expected)return true;
   return (question.accept||[])
-    .map(normalizeQuizAnswer)
+    .map(canonicalQuizAnswer)
     .filter(Boolean)
     .includes(normalizedGiven);
 }
 function migrateSavedQuiz(){
   if(!qz)return;
+  if(qz.formatVersion!==QUIZ_FORMAT_VERSION){
+    qz=null;
+    saveQuizProgress();
+    return;
+  }
   let changed=false;
   qz.qs.forEach((question,index)=>{
     if((typeof question.answer!=="string"||!question.answer.trim())&&
@@ -1407,7 +1418,7 @@ window.startQuiz=function(level){
     const answer=quizCorrectAnswer(q);
     return {...q,answer,accept:Array.isArray(q.accept)&&q.accept.length?q.accept:(answer?[answer]:[]),mode:modes[index]};
   });
-  qz={level,qs:series,i:0,score:0,answered:false,completed:false};
+  qz={formatVersion:QUIZ_FORMAT_VERSION,level,qs:series,i:0,score:0,answered:false,completed:false};
   saveQuizProgress();renderQuiz();
 };
 window.ansQuiz=function(index){
