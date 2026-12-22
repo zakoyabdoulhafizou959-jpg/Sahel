@@ -1311,6 +1311,34 @@ function quizAnswerIsCorrect(given,question){
   return candidates.some(candidate=>candidate.length>=4&&
     (expected.includes(candidate)||candidate.includes(expected)));
 }
+function migrateSavedQuiz(){
+  if(!qz)return;
+  let changed=false;
+  qz.qs.forEach(question=>{
+    if((typeof question.answer!=="string"||!question.answer.trim())&&
+       Array.isArray(question.o)&&Number.isInteger(question.a)&&question.o[question.a]){
+      question.answer=question.o[question.a];
+      changed=true;
+    }
+    if((!Array.isArray(question.accept)||!question.accept.length)&&question.answer){
+      question.accept=[question.answer];
+      changed=true;
+    }
+  });
+  if(qz.answered&&typeof qz.chosen==="number"){
+    const question=qz.qs[qz.i];
+    if(question){
+      qz.correct=qz.chosen===question.a;
+      qz.chosen=question.o?.[qz.chosen]||"";
+      changed=true;
+    }
+  }else if(qz.answered&&typeof qz.correct!=="boolean"){
+    qz.correct=quizAnswerIsCorrect(qz.chosen,qz.qs[qz.i]||{});
+    changed=true;
+  }
+  if(changed)saveQuizProgress();
+}
+migrateSavedQuiz();
 function renderQuiz(){
   const box=$("#quiz-box");if(!box)return;
   if(!qz){
