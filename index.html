@@ -1303,8 +1303,19 @@ function normalizeQuizAnswer(value){
     .replace(/\s+/g," ")
     .trim();
 }
+function quizCorrectAnswer(question){
+  if(typeof question.answer==="string"&&question.answer.trim())return question.answer;
+  if(Array.isArray(question.o)&&Number.isInteger(question.a)&&question.o[question.a])return question.o[question.a];
+  if(typeof question.correctAnswer==="string")return question.correctAnswer;
+  return "";
+}
+function quizCorrectOptionIndex(question){
+  if(Array.isArray(question.o)&&Number.isInteger(question.a)&&question.o[question.a])return question.a;
+  const expected=normalizeQuizAnswer(quizCorrectAnswer(question));
+  return expected&&Array.isArray(question.o)?question.o.findIndex(option=>normalizeQuizAnswer(option)===expected):-1;
+}
 function quizAnswerIsCorrect(given,question){
-  const expected=normalizeQuizAnswer(question.answer);
+  const expected=normalizeQuizAnswer(quizCorrectAnswer(question));
   const candidates=[given,...(question.accept||[])].map(normalizeQuizAnswer).filter(Boolean);
   if(candidates.includes(expected))return true;
   if(expected==="")return false;
@@ -1314,10 +1325,14 @@ function quizAnswerIsCorrect(given,question){
 function migrateSavedQuiz(){
   if(!qz)return;
   let changed=false;
-  qz.qs.forEach(question=>{
+  qz.qs.forEach((question,index)=>{
     if((typeof question.answer!=="string"||!question.answer.trim())&&
        Array.isArray(question.o)&&Number.isInteger(question.a)&&question.o[question.a]){
       question.answer=question.o[question.a];
+      changed=true;
+    }
+    if(!question.mode){
+      question.mode=qz.answered&&index===qz.i?(typeof qz.chosen==="number"?"choice":"text"):(Math.random()<0.5?"choice":"text");
       changed=true;
     }
     if((!Array.isArray(question.accept)||!question.accept.length)&&question.answer){
@@ -1328,7 +1343,7 @@ function migrateSavedQuiz(){
   if(qz.answered&&typeof qz.chosen==="number"){
     const question=qz.qs[qz.i];
     if(question){
-      qz.correct=qz.chosen===question.a;
+      qz.correct=qz.chosen===quizCorrectOptionIndex(question);
       qz.chosen=question.o?.[qz.chosen]||"";
       changed=true;
     }
@@ -1347,7 +1362,7 @@ function renderQuiz(){
       const progress=level.id===2?`${quizProgress.passed[1]}/10 séries débutant validées`:level.id===3?`${quizProgress.passed[2]}/30 séries moyennes validées`:"25 questions par série";
       return `<div class="card" style="cursor:default;animation:none"><div class="row" style="justify-content:space-between"><b style="font-size:18px">${esc(level.label)}</b><span class="tag">${unlocked?"Débloqué":"Verrouillé"}</span></div><p style="color:var(--ov);font-size:14px;font-weight:700;margin:10px 0">${progress}</p><button class="dh-btn rip" ${unlocked?"":"disabled"} onclick="startQuiz(${level.id})"><span class="ms">${unlocked?"play_arrow":"lock"}</span>${unlocked?"Commencer une série de 25":"Niveau verrouillé"}</button></div>`;
     }).join("");
-    box.innerHTML=`<div class="card" style="cursor:default;animation:none"><p style="color:var(--ov);font-size:15px;font-weight:700;margin-bottom:10px">Culture générale du Niger, de l'Afrique et du monde. Chaque série comprend 25 questions; il faut 20 bonnes réponses pour la valider.</p><p style="font-weight:800">Progression enregistrée automatiquement sur cet appareil.</p></div>${levelCards}`;
+    box.innerHTML=`<div class="card" style="cursor:default;animation:none"><p style="color:var(--ov);font-size:15px;font-weight:700;margin-bottom:10px">Culture générale du Niger, de l'Afrique et du monde. Chaque série comprend 25 questions qui alternent réponse écrite et choix multiples; il faut 20 bonnes réponses pour la valider.</p><p style="font-weight:800">Progression enregistrée automatiquement sur cet appareil.</p></div>${levelCards}`;
     return;
   }
   if(qz.completed){
@@ -1360,26 +1375,44 @@ function renderQuiz(){
     return;
   }
   const q=qz.qs[qz.i];
-  const feedback=qz.answered?`<div class="virtue" style="background:var(--pc);margin-top:10px"><span class="ms" style="color:var(--p)">${qz.correct?"check_circle":"error"}</span><div><b>${qz.correct?"Bonne réponse":"À revoir"}</b><br><span style="font-size:14px;white-space:normal;word-wrap:break-word"><b>Réponse attendue :</b> ${esc(q.answer)}<br>${esc(q.e)}</span></div></div><button class="dh-btn rip" style="margin-top:14px" onclick="nextQuiz()"><span class="ms">${qz.i+1>=qz.qs.length?"flag":"arrow_forward"}</span>${qz.i+1>=qz.qs.length?"Voir ma note":"Suivante"}</button>`:"";
-  box.innerHTML=`<div class="card" style="cursor:default;animation:none"><span class="tag c-fn">${esc(QUIZ_LEVELS[qz.level-1].label)} · ${esc(q.d)} · ${qz.i+1}/25</span><h3 style="font:900 20px Roboto;margin:12px 0 14px;white-space:normal;word-wrap:break-word">${esc(q.q)}</h3>${qz.answered?`<div class="quiz-answer"><input class="${qz.correct?"ok":"ko"}" value="${esc(qz.chosen)}" disabled></div>`:`<form class="quiz-answer" onsubmit="submitQuizAnswer(event)"><input id="quiz-text-answer" type="text" autocomplete="off" placeholder="Écris ta réponse ici…" aria-label="Réponse" required><button class="dh-btn rip" type="submit"><span class="ms">send</span>Valider</button></form>`}${feedback}</div>`;
+  const expected=quizCorrectAnswer(q)||"Réponse indisponible";
+  const feedback=qz.answered?`<div class="virtue" style="background:var(--pc);margin-top:10px"><span class="ms" style="color:var(--p)">${qz.correct?"check_circle":"error"}</span><div><b>${qz.correct?"Bonne réponse":"À revoir"}</b><br><span style="font-size:14px;white-space:normal;word-wrap:break-word"><b>Réponse attendue :</b> ${esc(expected)}<br>${esc(q.e)}</span></div></div><button class="dh-btn rip" style="margin-top:14px" onclick="nextQuiz()"><span class="ms">${qz.i+1>=qz.qs.length?"flag":"arrow_forward"}</span>${qz.i+1>=qz.qs.length?"Voir ma note":"Suivante"}</button>`:"";
+  const response=q.mode==="choice"
+    ?(q.o||[]).map((option,index)=>{
+      const selected=qz.answered&&qz.chosen===option;
+      const correct=qz.answered&&normalizeQuizAnswer(option)===normalizeQuizAnswer(expected);
+      return `<button class="quiz-opt${correct?" ok":selected?" ko":""}" ${qz.answered?"disabled":""} onclick="ansQuiz(${index})">${esc(option)}</button>`;
+    }).join("")
+    :qz.answered?`<div class="quiz-answer"><input class="${qz.correct?"ok":"ko"}" value="${esc(qz.chosen)}" disabled></div>`:`<form class="quiz-answer" onsubmit="submitQuizAnswer(event)"><input id="quiz-text-answer" type="text" autocomplete="off" placeholder="Écris ta réponse ici…" aria-label="Réponse" required><button class="dh-btn rip" type="submit"><span class="ms">send</span>Valider</button></form>`;
+  box.innerHTML=`<div class="card" style="cursor:default;animation:none"><span class="tag c-fn">${esc(QUIZ_LEVELS[qz.level-1].label)} · ${esc(q.d)} · ${qz.i+1}/25 · ${q.mode==="choice"?"Choix multiple":"Réponse écrite"}</span><h3 style="font:900 20px Roboto;margin:12px 0 14px;white-space:normal;word-wrap:break-word">${esc(q.q)}</h3>${response}${feedback}</div>`;
 }
 window.startQuiz=function(level){
   if(!quizLevelUnlocked(level))return;
   const questions=shuffle(QUIZ.filter(q=>q.niveau===level));
   if(questions.length<25){snack("Ce niveau n'a pas encore 25 questions.");return}
-  const series=questions.slice(0,25).map(q=>{
-    const answer=q.answer||q.o?.[q.a];
-    return {...q,answer,accept:Array.isArray(q.accept)?q.accept:[]};
+  const selectedQuestions=questions.slice(0,25);
+  const modes=shuffle(Array.from({length:25},(_,index)=>index<13?"text":"choice"));
+  const series=selectedQuestions.map((q,index)=>{
+    const answer=quizCorrectAnswer(q);
+    return {...q,answer,accept:Array.isArray(q.accept)&&q.accept.length?q.accept:(answer?[answer]:[]),mode:modes[index]};
   });
   qz={level,qs:series,i:0,score:0,answered:false,completed:false};
-  qz.qs.forEach(question=>{
-    if(!question.accept||question.accept.length===0)question.accept=[question.answer];
-  });
+  saveQuizProgress();renderQuiz();
+};
+window.ansQuiz=function(index){
+  if(!qz||qz.answered||qz.completed)return;
+  const q=qz.qs[qz.i];
+  if(q.mode!=="choice"||!Array.isArray(q.o)||index<0||index>=q.o.length)return;
+  qz.chosen=q.o[index];
+  qz.correct=index===quizCorrectOptionIndex(q);
+  qz.answered=true;
+  if(qz.correct)qz.score++;
   saveQuizProgress();renderQuiz();
 };
 window.submitQuizAnswer=function(event){
   if(event)event.preventDefault();
   if(!qz||qz.answered||qz.completed)return;
+  if(qz.qs[qz.i]?.mode==="choice")return;
   const input=$("#quiz-text-answer");
   const given=input?.value.trim()||"";
   if(!given)return snack("Écris une réponse avant de valider");
