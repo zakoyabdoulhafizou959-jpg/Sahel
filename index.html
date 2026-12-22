@@ -329,7 +329,7 @@ textarea.ed:focus{border-color:var(--e);box-shadow:0 0 0 3px var(--pc)}
 
   <section class="scr" id="s-quiz">
     <div class="bar"><button class="ib rip back-btn" aria-label="Retour"><span class="ms">arrow_back</span></button><h2 class="t" style="font-size:25px;margin:0 0 0 6px">Quiz combiné</h2></div>
-    <p class="sub">Littérature africaine, géographie du Niger et repères historiques.</p>
+    <p class="sub">Culture générale du Niger, de l'Afrique et du monde — niveaux débutant, moyen et pro.</p>
     <div id="quiz-box"></div>
   </section>
 
@@ -676,15 +676,113 @@ const NIGER = [
     points:SIGLES.map(([s,d])=>`${s} — ${d}`) }
 ];
 
-const QUIZ = [
-  { d:"Littérature", q:"Qui a écrit Les Soleils des indépendances ?", o:["Ahmadou Kourouma","Sembène Ousmane","Mariama Bâ","Birago Diop"], a:0, e:"Ahmadou Kourouma illustre la fonction de témoignage." },
-  { d:"Littérature", q:"Quelle œuvre illustre la lutte des cheminots du Dakar-Niger ?", o:["Les Bouts de bois de Dieu","Une si longue lettre","Chants d'ombre","Les Contes d'Amadou Koumba"], a:0, e:"Roman engagé de Sembène Ousmane." },
-  { d:"Géographie", q:"Quelle est la superficie du Niger ?", o:["1 267 000 km²","540 000 km²","2 380 000 km²","910 000 km²"], a:0, e:"6e rang africain et 22e mondial." },
-  { d:"Géographie", q:"Quel est le point culminant du Niger ?", o:["Mont Bagzane (2 022 m)","Mont Greboun","Pic Toussidé","Falaise de Tiguidit"], a:0, e:"Mont Bagzane dans le massif de l'Aïr." },
-  { d:"Histoire Niger", q:"À quelle date l'AES a-t-elle été créée ?", o:["16 septembre 2023","26 juillet 2023","28 janvier 2024","26 mars 2025"], a:0, e:"Création de l'Alliance des États du Sahel le 16 septembre 2023." },
-  { d:"Histoire Niger", q:"Quelles sociétés ont été nationalisées le 20 juin 2025 ?", o:["SOMAIR et NIGELEC","SONIDEP et OPVN","AIR NIGER et NITEL","BCEAO et BOAD"], a:0, e:"Nationalisation de la SOMAIR et de NIGELEC." },
-  { d:"Médias", q:"Quand l'ORTN a-t-il été créé ?", o:["11 février 1967","23 juillet 1987","8 décembre 1989","30 mars 1993"], a:0, e:"Loi n° 67-011 du 11 février 1967." },
-  { d:"Médias", q:"Quelle est la première radio communautaire installée au Niger ?", o:["Bankilaré (déc. 1999)","Tchintabaraden (2000)","Ingall (2000)","N'Gourti (2000)"], a:0, e:"Bankilaré, avec l'appui de la SNV." }
+const QUIZ_PASS_SCORE=20;
+const QUIZ_LEVELS=[
+  {id:1,label:"Débutant",unlock:0},
+  {id:2,label:"Moyen",unlock:10},
+  {id:3,label:"Pro",unlock:30}
+];
+const QUIZ_ROWS=[
+  ["Histoire","En quelle année eut lieu la bataille de Tondibi ?","1591","1493","1324","1900","En 1591, les troupes marocaines d'Ahmed al-Mansour vainquirent l'Empire songhaï.",1],
+  ["Histoire","En quelle année la loi-cadre Defferre fut-elle votée ?","1956","1944","1958","1960","La loi-cadre fut votée en 1956 et institua notamment le suffrage universel dans les territoires concernés.",1],
+  ["Histoire","Quel empire est généralement considéré comme le premier empire d'Afrique noire ?","L'empire du Ghana","L'empire du Mali","L'empire songhaï","Le califat de Sokoto","L'empire du Ghana, associé aux peuples soninkés, à l'or et aux centres de Koumbi Saleh et Audagost.",1],
+  ["Histoire","Qui fonda l'empire du Mali selon le corrigé ?","Soundiata Keïta","Askia Mohamed","Sonni Ali Ber","Ousmane Dan Fodio","Soundiata Keïta vainquit Soumaoro Kanté à Kirina vers 1235.",1],
+  ["Histoire Niger","Quelle date marque la proclamation de la République du Niger ?","18 décembre 1958","3 août 1960","15 avril 1974","24 avril 1995","La République fut proclamée le 18 décembre 1958; l'indépendance suivit le 3 août 1960.",1],
+  ["Histoire","En quelle année Askia Mohamed prit-il le pouvoir dans l'empire songhaï ?","1493","1591","1324","1235","Askia Mohamed prit le pouvoir en 1493, après l'essor de l'empire sous Sonni Ali Ber.",1],
+  ["Géographie","Dans quel massif se trouve le point culminant du Niger ?","Les monts de l'Aïr","Le massif du Tibesti","Les monts Loma","Le massif du Hoggar","Le mont Idoukal-n-Taghès, point culminant du Niger, se trouve dans les monts de l'Aïr.",1],
+  ["Géographie","Combien de pays sont limitrophes du Niger ?","Sept","Six","Huit","Neuf","Le Niger partage ses frontières avec sept pays.",1],
+  ["Géographie","Quelle est la capitale actuelle du Niger ?","Niamey","Zinder","Agadez","Maradi","Zinder fut la première capitale; Niamey est la capitale actuelle.",1],
+  ["Sciences","Combien de jours compte une année bissextile ?","366","365","364","360","Une année bissextile compte 366 jours.",1],
+  ["Sciences","Quel organe le poisson utilise-t-il pour respirer ?","Les branchies","Les poumons","La peau uniquement","Les trachées","Les poissons respirent grâce à leurs branchies.",1],
+  ["Sciences","Combien de pattes possède une araignée ?","Huit","Six","Dix","Douze","Une araignée possède huit pattes.",1],
+  ["Sciences","Quel est le féminin de « cochon » ?","Truie","Laie","Jument","Brebis","La femelle du cochon est la truie; celle du sanglier est la laie.",1],
+  ["Sciences","Quel est le plus grand organe externe du corps humain ?","La peau","Le foie","Le cœur","Le poumon","La peau est le plus grand organe externe; le foie est un organe interne majeur.",1],
+  ["Sciences","Quel alliage est composé de cuivre et de zinc ?","Le laiton","Le bronze","L'acier","La fonte","Le laiton est un alliage de cuivre et de zinc.",1],
+  ["Culture","Quelle planète est surnommée la planète Rouge ?","Mars","Vénus","Jupiter","Mercure","Mars est surnommée la planète Rouge.",1],
+  ["Culture","Dans quelle ville se trouve la Statue de la Liberté ?","New York","Paris","Londres","Rome","La Statue de la Liberté se trouve à New York.",1],
+  ["Histoire","Quelle est la date de la conférence de Brazzaville ?","1944","1956","1884","1963","La conférence de Brazzaville de 1944 annonça des réformes, sans accorder l'autonomie pleine.",1],
+  ["Histoire","Quelle bataille vit Soundiata Keïta vaincre Soumaoro Kanté ?","Kirina","Tondibi","Kousséri","Dankori","La victoire de Soundiata à Kirina est située vers 1235.",1],
+  ["Géographie","Quel est le plus grand désert chaud du monde ?","Le Sahara","Le Ténéré","Le Kalahari","Le Gobi","Le Sahara est le plus grand désert chaud; le Ténéré est une région désertique du Niger.",1],
+  ["Institutions","Où se trouve le siège de l'ONU ?","New York","Genève","Paris","Rome","L'Organisation des Nations Unies a son siège à New York.",1],
+  ["Histoire","En quelle année le mur de Berlin est-il tombé ?","1989","1961","1945","1991","La chute du mur de Berlin eut lieu le 9 novembre 1989; sa construction avait commencé en 1961.",1],
+  ["Sciences","Quelle unité mesure la pression ?","Le pascal","Le joule","Le watt","Le newton-mètre","Le pascal est l'unité de pression; un manomètre mesure la pression.",1],
+  ["Langue","Quel est l'impératif de « feindre » à la première personne du pluriel ?","Feignons","Feindrons","Feignions","Feintons","À l'impératif présent, la première personne du pluriel est « feignons ».",1],
+  ["Histoire","Combien de piliers compte l'islam ?","Cinq","Quatre","Six","Sept","Les cinq piliers sont la chahada, la salat, la zakat, le sawm et le hajj.",1],
+  ["Histoire","En quelle année la Conférence de Berlin partagea-t-elle l'Afrique ?","1884–1885","1944–1945","1914–1918","1956–1958","La conférence de Berlin se tint en 1884–1885.",2],
+  ["Histoire","Qui remporta la bataille de Tondibi en 1591 ?","Les troupes marocaines d'Ahmed al-Mansour","L'empire du Mali","Le califat de Sokoto","Les troupes de Rabah","La victoire marocaine de Tondibi contribua à la chute de l'empire songhaï.",2],
+  ["Histoire Niger","Quelles sont les dates de la proclamation de la République et de l'indépendance du Niger ?","18 décembre 1958 et 3 août 1960","3 août 1958 et 18 décembre 1960","18 décembre 1960 et 3 août 1958","15 avril 1974 et 24 avril 1995","La République fut proclamée en 1958; l'indépendance fut acquise en 1960.",2],
+  ["Histoire","Qui était l'empereur du Mali lors du célèbre pèlerinage de 1324 ?","Kankan Moussa","Soundiata Keïta","Sonni Ali Ber","Askia Daoud","Kankan Moussa effectua son pèlerinage à La Mecque en 1324.",2],
+  ["Histoire","Quels sont les sept États du Haoussa Bakoye ?","Biram, Daura, Katsina, Kano, Zaria, Gobir et Rano","Zamfara, Kebbi, Yauri, Gwari, Nupe, Kwararafa et Ilorin","Kano, Gao, Niani, Tombouctou, Djenné, Rano et Gobir","Daura, Sokoto, Gwandu, Katsina, Agadez, Zaria et Nupe","Le Haoussa Bakoye regroupe les sept États légitimes : Biram, Daura, Katsina, Kano, Zaria (Zazzau), Gobir et Rano.",2],
+  ["Histoire","Quels sont les sept États du Banza Bakoye ?","Zamfara, Kebbi, Yauri, Gwari, Nupe, Kwararafa et Ilorin","Biram, Daura, Katsina, Kano, Zaria, Gobir et Rano","Niani, Gao, Djenné, Rano, Daura, Nupe et Kano","Sokoto, Gwandu, Gobir, Katsina, Kano, Rano et Zaria","Le Banza Bakoye rassemble les sept États dits illégitimes dans la tradition haoussa.",2],
+  ["Histoire","Quel souverain célèbre gouverna le Kanem-Bornou ?","Idriss Alaoma","Kankan Moussa","Askia Mohamed","Soumaoro Kanté","Le titre du souverain du Kanem-Bornou était Maï; Idriss Alaoma en est une figure célèbre.",2],
+  ["Histoire","En quelle année Rabah fut-il tué à Kousséri ?","1900","1899","1906","1914","Rabah fut tué à Kousséri le 22 avril 1900.",2],
+  ["Histoire","Quel événement déclencha la Seconde Guerre mondiale en Europe ?","L'invasion de la Pologne par l'Allemagne nazie","La conférence de Berlin","La chute du mur de Berlin","La création de la SDN","L'invasion de la Pologne par l'Allemagne d'Adolf Hitler déclencha la Seconde Guerre mondiale en 1939.",2],
+  ["Histoire","Quand la Première Guerre mondiale s'est-elle déroulée ?","1914–1918","1939–1945","1884–1885","1900–1906","La Première Guerre mondiale eut lieu de 1914 à 1918.",2],
+  ["Histoire Niger","Qui dirigea le coup d'État du 15 avril 1974 au Niger ?","Seyni Kountché","Hamani Diori","Ali Saïbou","Mamadou Tandja","Le coup d'État du 15 avril 1974 porta Seyni Kountché au pouvoir.",2],
+  ["Histoire Niger","Quelle date est associée à l'accord de paix avec la rébellion touarègue ?","24 avril 1995","4 avril 1995","15 avril 1974","18 décembre 1958","L'accord de paix avec la rébellion touarègue fut signé le 24 avril 1995.",2],
+  ["Géographie","Quelle est la source du fleuve Niger ?","Les monts Loma en Guinée","Les monts de l'Aïr","Le lac Tchad","Le mont Idoukal-n-Taghès","Le fleuve Niger prend sa source dans les monts Loma, en Guinée, et rejoint le golfe de Guinée au Nigeria.",2],
+  ["Géographie","Dans quel pays se trouve l'embouchure du fleuve Niger ?","Au Nigeria","Au Niger","Au Mali","En Guinée","Le fleuve se jette dans le golfe de Guinée par le delta du Niger, au Nigeria.",2],
+  ["Géographie","Quels pays riverains partagent le lac Tchad ?","Cameroun, Nigeria, Niger et Tchad","Niger, Mali, Burkina Faso et Bénin","Algérie, Libye, Niger et Tchad","Tchad, Soudan, Égypte et Niger","Le lac Tchad est partagé par le Cameroun, le Nigeria, le Niger et le Tchad.",2],
+  ["Géographie","Quel vent sec souffle principalement du nord-est au Sahel ?","L'harmattan","La mousson","L'alizé austral","Le sirocco du sud-ouest","L'harmattan est un vent sec de nord-est; la mousson apporte de l'humidité depuis le sud-ouest.",2],
+  ["Économie","Quelles sont les deux principales « mamelles » économiques du Niger dans le corrigé ?","L'agriculture et l'élevage","Le tourisme et la pêche","L'industrie et le commerce maritime","La sylviculture et la pêche","L'agriculture et l'élevage sont les deux secteurs traditionnellement décrits comme les mamelles du Niger.",2],
+  ["Institutions","En quelle année l'ONU fut-elle créée ?","1945","1919","1963","2002","L'ONU fut créée le 24 octobre 1945.",2],
+  ["Institutions","Combien de langues officielles l'ONU compte-t-elle ?","Six","Cinq","Sept","Huit","Les six langues sont l'arabe, le chinois, l'anglais, le français, le russe et l'espagnol.",2],
+  ["Institutions","En quelle année l'OUA fut-elle créée ?","1963","1945","1970","2002","L'Organisation de l'unité africaine fut créée le 25 mai 1963 à Addis-Abeba.",2],
+  ["Institutions","Quels pays ont signé la charte fondatrice de l'AES ?","Mali, Burkina Faso et Niger","Niger, Tchad et Nigeria","Mali, Sénégal et Mauritanie","Burkina Faso, Bénin et Togo","Le Mali, le Burkina Faso et le Niger signèrent la charte du Liptako-Gourma le 16 septembre 2023.",2],
+  ["Institutions","Quel organisme des Nations Unies s'occupe de la santé ?","L'OMS","La FAO","L'UNESCO","L'OIT","L'Organisation mondiale de la santé (OMS) traite des questions de santé; son siège est à Genève.",2],
+  ["Sciences","Quel élément sert à la datation au radiocarbone ?","Le carbone 14","Le carbone 12","L'oxygène 16","L'uranium 238","Le carbone 14 est utilisé pour dater des matières organiques anciennes.",2],
+  ["Sciences","Quelles sont les couches de l'atmosphère, du sol vers l'espace ?","Troposphère, stratosphère, mésosphère, thermosphère, exosphère","Stratosphère, troposphère, thermosphère, exosphère, mésosphère","Troposphère, mésosphère, stratosphère, exosphère, thermosphère","Exosphère, thermosphère, mésosphère, stratosphère, troposphère","L'ordre usuel est troposphère, stratosphère, mésosphère, thermosphère, puis exosphère.",2],
+  ["Économie","Que désigne l'inflation ?","Une hausse générale des prix","Une baisse des salaires uniquement","Un excédent des exportations","Une diminution de la monnaie en circulation","L'inflation correspond à une hausse générale et durable des prix.",2],
+  ["Histoire","Quel titre portait le souverain du Kanem-Bornou ?","Maï","Askia","Ghana","Galadima","Le souverain du Kanem-Bornou portait le titre de Maï; Galadima, Kaïgama, Yerima et Ciroma étaient des titres de cour.",2],
+  ["Histoire Niger","Qui présida la Conférence nationale souveraine du Niger en 1991 ?","André Salifou","Hamani Diori","Djibo Bakary","Mahamane Ousmane","L'historien André Salifou présida la Conférence nationale de 1991.",2],
+  ["Histoire","Quelle ville fut la capitale de l'AOF ?","Dakar","Brazzaville","Niamey","Abidjan","L'Afrique-Occidentale française avait son siège à Dakar; Brazzaville était le centre de l'AEF.",2],
+  ["Histoire","Quel territoire avait Brazzaville pour centre administratif dans les fédérations coloniales françaises ?","L'AEF","L'AOF","La CEDEAO","L'UEMOA","L'Afrique-Équatoriale française (AEF) avait son centre à Brazzaville.",2],
+  ["Histoire","Quel était l'objectif principal du commerce triangulaire ?","Déporter des Africains réduits en esclavage vers les Amériques","Échanger uniquement des épices entre l'Asie et l'Europe","Transporter des minerais du Niger vers l'Europe","Créer des routes maritimes de pèlerinage","Le système déporta des Africains vers les Amériques pour les exploiter dans les plantations et les mines.",2],
+  ["Institutions","Où fut créée la Francophonie institutionnelle en 1970 ?","À Niamey","À Dakar","À Paris","À Brazzaville","L'Agence de coopération culturelle et technique, à l'origine de la Francophonie institutionnelle, fut créée à Niamey le 20 mars 1970.",2],
+  ["Géographie","Quel est le plus haut sommet du monde mentionné dans le corrigé ?","L'Everest","Le Kilimandjaro","L'Idoukal-n-Taghès","Le mont Loma","L'Everest culmine à environ 8 848 mètres; le Kilimandjaro atteint environ 5 895 mètres.",2],
+  ["Histoire","Quel est le nom de la reine de Daura associée à la légende de Bayajidda ?","Daurama","Sarraounia","Amina","Nana Asma'u","La légende raconte que Bayajidda (Abou Yazid), venu d'Orient, épousa la reine Daurama de Daura.",3],
+  ["Histoire","Quel événement mit fin à l'empire songhaï comme puissance dominante en 1591 ?","La défaite de Tondibi face aux troupes marocaines","La bataille de Kirina","La conquête de Kousséri par Rabah","La conférence de Berlin","La bataille de Tondibi en 1591 marqua la défaite songhaï face aux troupes marocaines d'Ahmed al-Mansour.",3],
+  ["Histoire","Quelles dynasties se succédèrent au Kanem-Bornou ?","Duguwa puis Sayfawa","Askia puis Sonni","Mérinides puis Almoravides","Ghana puis Mali","Les dynasties du Kanem-Bornou furent les Duguwa puis les Sayfawa.",3],
+  ["Histoire","Où Rabah fut-il tué, et à quelle date ?","À Kousséri, le 22 avril 1900","À Dankori, le 14 juillet 1899","À Kirina, vers 1235","À Tondibi, en 1591","Rabah fut tué à Kousséri le 22 avril 1900.",3],
+  ["Histoire","Quel souverain peul est à l'origine du califat de Sokoto ?","Ousmane Dan Fodio","El Hadj Omar Tall","Samory Touré","Agostinho Neto","Ousmane Dan Fodio, né à Maratta en 1754, mena le jihad à l'origine du califat de Sokoto.",3],
+  ["Histoire","Quels sont les deux centres de pouvoir associés au califat de Sokoto après la mort de Dan Fodio ?","Sokoto et Gwandu","Kano et Zaria","Niani et Tombouctou","Gao et Djenné","Après sa mort, les centres du califat furent Sokoto et Gwandu.",3],
+  ["Histoire","Quel chef songhaï fonda l'empire avant l'arrivée au pouvoir des Askia ?","Sonni Ali Ber","Askia Daoud","Askia Ismaël","Kankan Moussa","Sonni Ali Ber marqua l'essor de l'empire songhaï avant la prise de pouvoir d'Askia Mohamed en 1493.",3],
+  ["Histoire","Quel résidu politique songhaï subsista après 1591 ?","Le Dendi","Le Ghana","Le Banza Bakoye","Le Kanem","Le Dendi est présenté comme le résidu songhaï après la défaite de 1591.",3],
+  ["Histoire Niger","Quel résistant est associé à la région d'Agadez dans le corrigé ?","Kaocen","Samory Touré","Béhanzin","Nnamdi Azikiwe","Kaocen est cité parmi les résistants au Niger, associé à Agadez.",3],
+  ["Histoire Niger","À quelle date le CNSP prit-il le pouvoir au Niger ?","26 juillet 2023","3 août 2023","5 octobre 2023","22 décembre 2023","Le CNSP prit le pouvoir le 26 juillet 2023; d'autres jalons cités sont les 3 août, 5 octobre et 22 décembre 2023.",3],
+  ["Histoire","Quel drame de la répression coloniale est associé à 1906 ?","Le drame de Dankori","La bataille de Kirina","La conférence de Brazzaville","La bataille de Tondibi","Le drame de Dankori de 1906 est cité parmi les épisodes de la répression coloniale.",3],
+  ["Géographie","Quelle fête pastorale se tient à In-Gall ?","La Cure salée","Le Gerewol","La Guérewol de Daura","La fête de la mousson","La Cure salée se tient à In-Gall; le Gerewol est également cité comme fête pastorale.",3],
+  ["Géographie","Dans quelle zone se trouve le désert du Ténéré ?","Entre le massif de l'Aïr et les plateaux","Au delta du Niger","Dans les monts Loma","Au bord du lac Tchad","Le Ténéré s'étend entre le massif de l'Aïr et les plateaux environnants.",3],
+  ["Institutions","Quand la Confédération des États du Sahel fut-elle formalisée au sommet de Niamey ?","6 juillet 2024","16 septembre 2023","25 mai 1963","20 mars 1970","La transformation de l'AES en Confédération est associée au sommet de Niamey du 6 juillet 2024.",3],
+  ["Institutions","Quelle différence distingue décentralisation et déconcentration ?","La décentralisation transfère des compétences aux collectivités; la déconcentration répartit l'autorité de l'État localement","La décentralisation concerne uniquement les ambassades; la déconcentration les communes","Les deux termes désignent exactement la même chose","La déconcentration transfère la souveraineté aux collectivités","La décentralisation transfère des compétences aux collectivités; la déconcentration organise l'État sur le territoire.",3],
+  ["Institutions","Quelle institution de l'ONU traite de l'alimentation et de l'agriculture, et où siège-t-elle ?","La FAO, à Rome","L'OMS, à Genève","L'UNESCO, à Paris","L'OIT, à New York","La FAO s'occupe de l'alimentation et de l'agriculture et siège à Rome.",3],
+  ["Institutions","Quel organisme international est consacré à l'éducation, la science et la culture ?","L'UNESCO","L'UNICEF","Le FMI","La FAO","L'UNESCO traite de l'éducation, de la science et de la culture; son siège est à Paris.",3],
+  ["Histoire","Quels sont les trois grands âges historiques listés dans le corrigé ?","Antiquité, Moyen Âge, Temps modernes/Contemporain","Préhistoire, Antiquité, Renaissance uniquement","Moyen Âge, époque coloniale, mondialisation","Antiquité, époque moderne, époque industrielle uniquement","Le corrigé distingue l'Antiquité, le Moyen Âge et les Temps modernes/Contemporain.",3],
+  ["Sciences","Quel animal est le plus rapide selon le corrigé ?","Le guépard","Le cheval","Le léopard","L'autruche","Le guépard est cité comme l'animal le plus rapide.",3],
+  ["Sciences","Que désigne un élytre chez les coléoptères ?","Une aile antérieure durcie","Une branchie","Une antenne sensorielle","Une patte articulée","L'élytre est l'aile antérieure durcie des coléoptères, comme les scarabées.",3],
+  ["Sciences","Quel phénomène naturel a inspiré le principe du radar selon le corrigé ?","L'écholocation des chauves-souris et des dauphins","La vision infrarouge des serpents","La migration des oiseaux","La photosynthèse des plantes","Le radar est rapproché de l'écholocation, notamment chez les chauves-souris et les dauphins.",3],
+  ["Sciences","Quels animaux peuvent détecter le rayonnement infrarouge selon le corrigé ?","Certains serpents, notamment vipères et pythons","Les poissons et les amphibiens","Les chevaux et les zèbres","Les papillons et les scarabées","Certaines vipères et certains pythons détectent le rayonnement infrarouge.",3],
+  ["Sciences","Quelle est la circonférence équatoriale approximative de la Terre ?","40 075 km","4 200 km","12 742 km","8 848 km","La circonférence équatoriale de la Terre est d'environ 40 075 km.",3],
+  ["Sciences","Quel physicien est associé à la gravitation universelle ?","Isaac Newton","Galilée","Albert Einstein","Blaise Pascal","Isaac Newton est associé à la loi de la gravitation universelle.",3],
+  ["Sciences","Quelle idée Galilée a-t-il défendue selon le corrigé ?","L'héliocentrisme","La gravitation universelle","La dérive des continents","La théorie atomique","Galilée défendit l'héliocentrisme, selon lequel la Terre tourne autour du Soleil.",3],
+  ["Histoire","Quelle est la date de la Journée nationale de la Concorde au Niger ?","4 avril","3 août","18 décembre","24 avril","La Journée nationale de la Concorde est célébrée le 4 avril.",3],
+  ["Culture","Quel monument de Jérusalem est cité dans le corrigé ?","Le Dôme du Rocher","La tour de Pise","La Statue de la Liberté","Le Colisée","Le Dôme du Rocher se trouve à Jérusalem.",3],
+  ["Culture","Quel pays a quitté l'Union européenne lors du Brexit ?","Le Royaume-Uni","La Norvège","La Suisse","L'Islande","Le Brexit désigne le retrait du Royaume-Uni de l'Union européenne.",3],
+  ["Économie","Que mesure la balance commerciale d'un pays ?","La différence entre ses exportations et ses importations","Le niveau général des prix","Le pouvoir d'achat des ménages","La quantité de monnaie en circulation","La balance commerciale peut être excédentaire, déficitaire ou équilibrée selon les échanges de biens.",3],
+  ["Histoire","Quel événement est associé à la création de l'Organisation internationale de la Francophonie ?","La création à Niamey le 20 mars 1970","La conférence de Brazzaville en 1944","La création de l'ONU en 1945","La création de l'OUA en 1963","La Francophonie institutionnelle est née à Niamey le 20 mars 1970; les pères fondateurs cités incluent Senghor, Bourguiba, Diori et Sihanouk.",3],
+  ["Histoire","Quel roi du Dahomey figure parmi les résistants et souverains cités ?","Béhanzin","Kaya Maghan","Idriss Alaoma","Askia Daoud","Béhanzin, roi du Dahomey, figure dans la liste des résistants et souverains.",3],
+  ["Géographie","Quels sont les deux vents cités pour le Niger et d'où viennent-ils ?","Harmattan du nord-est, mousson du sud-ouest","Mousson du nord-est, harmattan du sud-ouest","Alizé du nord-ouest, sirocco du sud-est","Harmattan du sud-ouest, mousson du nord-est","L'harmattan est sec et vient du nord-est; la mousson humide vient du sud-ouest.",3]
+];
+const QUIZ=[
+  {d:"Littérature",q:"Qui a écrit Les Soleils des indépendances ?",o:["Ahmadou Kourouma","Sembène Ousmane","Mariama Bâ","Birago Diop"],a:0,e:"Ahmadou Kourouma illustre la fonction de témoignage.",niveau:1},
+  {d:"Littérature",q:"Quelle œuvre illustre la lutte des cheminots du Dakar-Niger ?",o:["Les Bouts de bois de Dieu","Une si longue lettre","Chants d'ombre","Les Contes d'Amadou Koumba"],a:0,e:"Roman engagé de Sembène Ousmane.",niveau:1},
+  {d:"Géographie",q:"Quelle est la superficie du Niger ?",o:["1 267 000 km²","540 000 km²","2 380 000 km²","910 000 km²"],a:0,e:"La superficie du Niger est d'environ 1 267 000 km².",niveau:1},
+  {d:"Géographie",q:"Quel est le point culminant du Niger ?",o:["Mont Idoukal-n-Taghès","Mont Greboun","Pic Toussidé","Falaise de Tiguidit"],a:0,e:"Le mont Idoukal-n-Taghès, dans les monts de l'Aïr, est le point culminant du Niger.",niveau:1},
+  {d:"Histoire Niger",q:"À quelle date l'AES a-t-elle été créée ?",o:["16 septembre 2023","26 juillet 2023","28 janvier 2024","26 mars 2025"],a:0,e:"La charte du Liptako-Gourma créant l'Alliance des États du Sahel fut signée le 16 septembre 2023.",niveau:1},
+  {d:"Histoire Niger",q:"Quelles sociétés ont été nationalisées le 20 juin 2025 ?",o:["SOMAIR et NIGELEC","SONIDEP et OPVN","AIR NIGER et NITEL","BCEAO et BOAD"],a:0,e:"Le corrigé fourni associe cette date à la nationalisation de la SOMAIR et de NIGELEC.",niveau:1},
+  {d:"Médias",q:"Quand l'ORTN a-t-il été créé ?",o:["11 février 1967","23 juillet 1987","8 décembre 1989","30 mars 1993"],a:0,e:"Loi n° 67-011 du 11 février 1967.",niveau:1},
+  {d:"Médias",q:"Quelle est la première radio communautaire installée au Niger ?",o:["Bankilaré (déc. 1999)","Tchintabaraden (2000)","Ingall (2000)","N'Gourti (2000)"],a:0,e:"Bankilaré, avec l'appui de la SNV.",niveau:1},
+  ...QUIZ_ROWS.map(([d,q,correct,...rest])=>({d,q,o:[correct,...rest.slice(0,3)],a:0,e:rest[3],niveau:rest[4]}))
 ];
 
 /* ==================== OUTILS ==================== */
@@ -738,6 +836,11 @@ let currentTheme=ls.get("sahel_theme")||(dark?"night":"emerald");
 let favs=J("sahel_favs",[]);if(!Array.isArray(favs))favs=[];
 let days=J("sahel_days",[]);if(!Array.isArray(days))days=[];
 let quizHist=J("sahel_quiz",[]);if(!Array.isArray(quizHist))quizHist=[];
+const savedQuizProgress=J("sahel_quiz_progress",{});
+let quizProgress={
+  passed:{1:Number(savedQuizProgress?.passed?.[1])||0,2:Number(savedQuizProgress?.passed?.[2])||0,3:Number(savedQuizProgress?.passed?.[3])||0},
+  active:savedQuizProgress?.active||null
+};
 let notes=J("sahel_notes",{});if(typeof notes!=="object"||notes===null)notes={};
 let known=J("sahel_known",{});if(typeof known!=="object"||known===null)known={};
 let readTexts=J("sahel_read_texts",{});if(typeof readTexts!=="object"||readTexts===null)readTexts={};
@@ -1070,36 +1173,71 @@ function renderDiss(){
 }
 
 /* ==================== QUIZ ==================== */
-let qz=null;
+let qz=quizProgress.active&&Array.isArray(quizProgress.active.qs)?quizProgress.active:null;
+function saveQuizProgress(){
+  quizProgress.active=qz;
+  ls.set("sahel_quiz_progress",JSON.stringify(quizProgress));
+}
+function quizLevelUnlocked(level){
+  return level===1||(level===2&&quizProgress.passed[1]>=10)||(level===3&&quizProgress.passed[2]>=30);
+}
 function renderQuiz(){
   const box=$("#quiz-box");if(!box)return;
   if(!qz){
-    box.innerHTML=`<div class="card" style="cursor:default;animation:none"><p style="color:var(--ov);font-size:15px;font-weight:700;margin-bottom:14px">Teste tes connaissances sur la littérature africaine, la géographie du Niger et la chronologie CNSP.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dh-btn rip" onclick="startQuiz(4)"><span class="ms">play_arrow</span>4 questions</button><button class="chip rip" onclick="startQuiz(6)" style="height:46px;padding:0 18px"><span class="ms" style="font-size:18px">play_arrow</span>6 questions</button></div></div>`;
+    const levelCards=QUIZ_LEVELS.map(level=>{
+      const unlocked=quizLevelUnlocked(level.id);
+      const progress=level.id===2?`${quizProgress.passed[1]}/10 séries débutant validées`:level.id===3?`${quizProgress.passed[2]}/30 séries moyennes validées`:"25 questions par série";
+      return `<div class="card" style="cursor:default;animation:none"><div class="row" style="justify-content:space-between"><b style="font-size:18px">${esc(level.label)}</b><span class="tag">${unlocked?"Débloqué":"Verrouillé"}</span></div><p style="color:var(--ov);font-size:14px;font-weight:700;margin:10px 0">${progress}</p><button class="dh-btn rip" ${unlocked?"":"disabled"} onclick="startQuiz(${level.id})"><span class="ms">${unlocked?"play_arrow":"lock"}</span>${unlocked?"Commencer une série de 25":"Niveau verrouillé"}</button></div>`;
+    }).join("");
+    box.innerHTML=`<div class="card" style="cursor:default;animation:none"><p style="color:var(--ov);font-size:15px;font-weight:700;margin-bottom:10px">Culture générale du Niger, de l'Afrique et du monde. Chaque série comprend 25 questions; il faut 20 bonnes réponses pour la valider.</p><p style="font-weight:800">Progression enregistrée automatiquement sur cet appareil.</p></div>${levelCards}`;
     return;
   }
-  if(qz.i>=qz.qs.length){
+  if(qz.completed){
     const note=Math.round(qz.score/qz.qs.length*200)/10;
-    box.innerHTML=`<div class="card" style="cursor:default;animation:none;text-align:center"><div style="font:900 76px Roboto;color:var(--p);line-height:1">${note}<span style="font-size:28px;opacity:.6">/20</span></div><p style="font-weight:900;margin-top:8px">${qz.score}/${qz.qs.length} bonnes réponses</p><button class="dh-btn rip" style="margin-top:16px" onclick="qz=null;renderQuiz()"><span class="ms">check</span>Terminer</button></div>`;
+    const passed=qz.score>=QUIZ_PASS_SCORE;
+    const nextLevel=qz.level===1?2:3;
+    const roundsRequired=qz.level===1?10:30;
+    const passedCount=quizProgress.passed[qz.level];
+    box.innerHTML=`<div class="card" style="cursor:default;animation:none;text-align:center"><div style="font:900 76px Roboto;color:var(--p);line-height:1">${note}<span style="font-size:28px;opacity:.6">/20</span></div><p style="font-weight:900;margin-top:8px">${qz.score}/25 bonnes réponses</p><p style="font-weight:800">${passed?"Série validée":"Série non validée"} · ${passedCount}/${roundsRequired} séries validées${passedCount>=roundsRequired?` — niveau ${QUIZ_LEVELS[nextLevel-1].label} débloqué !`:""}</p><button class="dh-btn rip" style="margin-top:16px" onclick="qz=null;saveQuizProgress();renderQuiz()"><span class="ms">check</span>Terminer</button></div>`;
     return;
   }
   const q=qz.qs[qz.i];
-  box.innerHTML=`<div class="card" style="cursor:default;animation:none"><span class="tag c-fn">${esc(q.d)} · ${qz.i+1}/${qz.qs.length}</span><h3 style="font:900 20px Roboto;margin:12px 0 14px;white-space:normal;word-wrap:break-word">${esc(q.q)}</h3>${q.o.map((o,k)=>`<button class="quiz-opt" onclick="ansQuiz(${k})">${esc(o)}</button>`).join("")}<div id="q-fb"></div></div>`;
+  const feedback=qz.answered?`<div class="virtue" style="background:var(--pc);margin-top:10px"><span class="ms" style="color:var(--p)">${qz.chosen===q.a?"check_circle":"error"}</span><div><b>${qz.chosen===q.a?"Bonne réponse":"À revoir"}</b><br><span style="font-size:14px;white-space:normal;word-wrap:break-word">${esc(q.e)}</span></div></div><button class="dh-btn rip" style="margin-top:14px" onclick="nextQuiz()"><span class="ms">${qz.i+1>=qz.qs.length?"flag":"arrow_forward"}</span>${qz.i+1>=qz.qs.length?"Voir ma note":"Suivante"}</button>`:"";
+  box.innerHTML=`<div class="card" style="cursor:default;animation:none"><span class="tag c-fn">${esc(QUIZ_LEVELS[qz.level-1].label)} · ${esc(q.d)} · ${qz.i+1}/25</span><h3 style="font:900 20px Roboto;margin:12px 0 14px;white-space:normal;word-wrap:break-word">${esc(q.q)}</h3>${q.o.map((o,k)=>`<button class="quiz-opt${qz.answered&&k===q.a?" ok":qz.answered&&k===qz.chosen?" ko":""}" ${qz.answered?"disabled":""} onclick="ansQuiz(${k})">${esc(o)}</button>`).join("")}${feedback}</div>`;
 }
-window.startQuiz=function(n){qz={qs:shuffle(QUIZ).slice(0,n),i:0,score:0};renderQuiz()};
+window.startQuiz=function(level){
+  if(!quizLevelUnlocked(level))return;
+  const questions=shuffle(QUIZ.filter(q=>q.niveau===level));
+  if(questions.length<25){snack("Ce niveau n'a pas encore 25 questions.");return}
+  const series=questions.slice(0,25).map(q=>{
+    const options=shuffle(q.o);
+    return {...q,o:options,a:options.indexOf(q.o[q.a])};
+  });
+  qz={level,qs:series,i:0,score:0,answered:false,completed:false};
+  saveQuizProgress();renderQuiz();
+};
 window.ansQuiz=function(k){
-  const q=qz.qs[qz.i],ok=k===q.a;if(ok)qz.score++;
-  $$("#quiz-box .quiz-opt").forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("ok");else if(i===k)b.classList.add("ko")});
-  const fb=$("#q-fb");if(fb)fb.innerHTML=`<div class="virtue" style="background:var(--pc);margin-top:10px"><span class="ms" style="color:var(--p)">${ok?"check_circle":"error"}</span><div><b>${ok?"Bonne réponse":"À revoir"}</b><br><span style="font-size:14px;white-space:normal;word-wrap:break-word">${esc(q.e)}</span></div></div><button class="dh-btn rip" style="margin-top:14px" onclick="nextQuiz()"><span class="ms">${qz.i+1>=qz.qs.length?"flag":"arrow_forward"}</span>${qz.i+1>=qz.qs.length?"Voir ma note":"Suivante"}</button>`;
+  if(!qz||qz.answered||qz.completed)return;
+  const q=qz.qs[qz.i];qz.chosen=k;qz.answered=true;
+  if(k===q.a)qz.score++;
+  saveQuizProgress();renderQuiz();
 };
 window.nextQuiz=function(){
+  if(!qz||!qz.answered||qz.completed)return;
   qz.i++;
+  qz.answered=false;delete qz.chosen;
   if(qz.i>=qz.qs.length){
     const note=Math.round(qz.score/qz.qs.length*200)/10;
-    quizHist.push({date:today(),note});ls.set("sahel_quiz",JSON.stringify(quizHist));
+    const passed=qz.score>=QUIZ_PASS_SCORE;
+    if(passed)quizProgress.passed[qz.level]++;
+    qz.completed=true;
+    quizHist.push({date:today(),note,score:qz.score,level:qz.level,passed});ls.set("sahel_quiz",JSON.stringify(quizHist));
     bump();
   }
+  saveQuizProgress();
   renderQuiz();
 };
+window.addEventListener("pagehide",saveQuizProgress);
 
 /* ==================== INITIALISATION (au DOMContentLoaded) ==================== */
 function init(){
