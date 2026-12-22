@@ -201,6 +201,13 @@ details.nig[open] summary::after{transform:rotate(-135deg)}
 .quiz-opt.ok{background:var(--e);border-color:var(--e);color:var(--op)}
 .quiz-opt.ko{background:var(--r);border-color:var(--r);color:#fff}
 .quiz-opt:disabled{cursor:default}
+.quiz-answer{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.quiz-answer input{width:100%;min-height:52px;border-radius:16px;border:2px solid var(--ol);background:var(--sf);color:var(--on);padding:12px 14px;font:800 16px Roboto}
+.quiz-answer input:focus{border-color:var(--e);box-shadow:0 0 0 3px var(--pc)}
+.quiz-answer input.ok{border-color:var(--e);background:var(--pc)}
+.quiz-answer input.ko{border-color:var(--r);background:color-mix(in srgb,var(--r) 10%,var(--sf))}
+.brand-mark{display:inline-flex;align-items:center;gap:8px;border:1.5px solid color-mix(in srgb,var(--p) 30%,transparent);background:var(--pc);color:var(--opc);border-radius:16px;padding:7px 12px;font:900 13px Roboto}
+.brand-mark .ms{font-size:18px}
 
 textarea.ed{min-height:200px;line-height:1.7;font-family:'Roboto',sans-serif;font-size:15.5px;border-radius:18px;padding:14px;width:100%;background:var(--sf);border:1.5px solid var(--ol);color:var(--on);font-weight:700;resize:vertical}
 textarea.ed:focus{border-color:var(--e);box-shadow:0 0 0 3px var(--pc)}
@@ -285,6 +292,7 @@ textarea.ed:focus{border-color:var(--e);box-shadow:0 0 0 3px var(--pc)}
 
   <section class="scr" id="s-niger">
     <div class="bar"><button class="ib rip back-btn" aria-label="Retour"><span class="ms">arrow_back</span></button><h2 class="t" style="font-size:25px;margin:0 0 0 6px">Culture du Niger</h2></div>
+    <div class="brand-mark" aria-label="Chronologie officielle CNSP"><span class="ms f">account_balance</span>AN3 · CNSP 2023—2026</div>
     <p class="sub">Géographie, médias, chronologie CNSP (2023–2026), sigles.</p>
     <label class="search"><span class="ms">search</span><input id="nq" type="search" autocomplete="off" placeholder="Rechercher (Aïr, AES, SOMAIR, presse, 2025…)"></label>
     <div class="chips" id="nchips"></div>
@@ -329,6 +337,7 @@ textarea.ed:focus{border-color:var(--e);box-shadow:0 0 0 3px var(--pc)}
 
   <section class="scr" id="s-quiz">
     <div class="bar"><button class="ib rip back-btn" aria-label="Retour"><span class="ms">arrow_back</span></button><h2 class="t" style="font-size:25px;margin:0 0 0 6px">Quiz combiné</h2></div>
+    <div class="brand-mark" aria-label="Logo Sahel Quiz"><span class="ms f">quiz</span>Sahel · Épreuve difficile</div>
     <p class="sub">Culture générale du Niger, de l'Afrique et du monde — niveaux débutant, moyen et pro.</p>
     <div id="quiz-box"></div>
   </section>
@@ -670,7 +679,15 @@ const NIGER = [
       ["17 juil. 2026","Ouverture de la 1ère session ordinaire du CCR 2026."],
       ["23 juil. 2026","Passeport biométrique de l'AES : le Premier ministre s'enrôle."],
       ["25 juil. 2026","Interview du président Tiani sur la RTN (lutte des peuples, souveraineté)."],
-      ["26 juil. 2026","An 3 du CNSP : prières, conférences-débats, activités de civisme."]
+      ["26 juil. 2026","An 3 du CNSP : prières, conférences-débats, activités de civisme."],
+      ["4 fév. 2026","Installation à Niamey d'un comité d'experts chargé de documenter les plaintes du différend juridique Orano-Niger."],
+      ["9 mars 2026","Attaque contre la base aérienne de Tahoua."],
+      ["27 mars 2026","Création de Domol Leydi, organe d'autodéfense « gardien de la patrie »."],
+      ["1er mai 2026","Célébration de la fête du travail au Niger."],
+      ["2 juin 2026","Visite de travail du président béninois Wadagni au Niger."],
+      ["3 juin 2026","Inauguration de la centrale électrique algéro-nigérienne de 40 MW."],
+      ["18 juin 2026","Attaque repoussée contre l'aéroport de Niamey."],
+      ["14 juil. 2026","Début des épreuves écrites du baccalauréat 2026."]
     ]},
   { id:"cours-histoire", cat:"hist", titre:"Cours — Histoire du Niger, de l'Afrique et du monde", resume:"Repères : Tondibi, Defferre, Ghana, Mali, Haoussa, Songhaï, Kanem-Bornou, guerres mondiales, décolonisation, républiques et présidents.",
     points:[
@@ -832,6 +849,18 @@ const QUIZ_ROWS=[
   ["Géographie","Quels sont les deux vents cités pour le Niger et d'où viennent-ils ?","Harmattan du nord-est, mousson du sud-ouest","Mousson du nord-est, harmattan du sud-ouest","Alizé du nord-ouest, sirocco du sud-est","Harmattan du sud-ouest, mousson du nord-est","L'harmattan est sec et vient du nord-est; la mousson humide vient du sud-ouest.",3]
 ];
 const QUIZ=[
+  {d:"Chronologie CNSP",q:"Quel événement marque officiellement le début de la gestion du pouvoir par le CNSP ?",answer:"26 juillet 2023",accept:["26 juillet 2023","26 07 2023"],e:"Le renversement du régime de la 7e République eut lieu le 26 juillet 2023.",niveau:1},
+  {d:"Chronologie CNSP",q:"Quelle alliance entre le Mali, le Burkina Faso et le Niger est créée le 16 septembre 2023 ?",answer:"Alliance des États du Sahel",accept:["AES","Alliance des Etats du Sahel","Alliance des États du Sahel"],e:"L'AES est créée par la charte du Liptako-Gourma.",niveau:1},
+  {d:"Chronologie CNSP",q:"Quel mécanisme est institué par le Niger le 11 octobre 2023 pour soutenir la patrie ?",answer:"Fonds de solidarité pour la sauvegarde de la patrie",accept:["FSSP","Fonds de Solidarité pour la Sauvegarde de la Patrie"],e:"Le FSSP est créé par ordonnance.",niveau:1},
+  {d:"Chronologie CNSP",q:"Quel chef d'État nigérien dirige le CNSP depuis 2023 ?",answer:"Abdourahamane Tiani",accept:["Tiani","le général Abdourahamane Tiani","général Abdourahamane Tiani"],e:"Le général d'armée Abdourahamane Tiani préside le CNSP.",niveau:1},
+  {d:"Chronologie CNSP",q:"Quel accord confédéral est entériné à Niamey le 6 juillet 2024 ?",answer:"Accord portant création de la Confédération AES",accept:["Confédération AES","Confédération des États du Sahel","Confédération de l'AES"],e:"Les trois États sahéliens entérinent la Confédération de l'AES.",niveau:2},
+  {d:"Chronologie CNSP",q:"Quelle société aurifère nigérienne est nationalisée le 20 juin 2025 ?",answer:"SOMAIR",accept:["SOMAir","Société des mines de l'Aïr","SOMAIR"],e:"La SOMAIR est nationalisée avec NIGELEC le 20 juin 2025.",niveau:2},
+  {d:"Chronologie CNSP",q:"Quel organe consultatif est installé avec plus de 190 membres le 28 juin 2025 ?",answer:"Conseil consultatif de la refondation",accept:["CCR","Conseil Consultatif de la Refondation"],e:"Le CCR est installé le 28 juin 2025.",niveau:2},
+  {d:"Chronologie CNSP",q:"Quelle mesure adoptée le 26 décembre 2025 autorise l'État à réquisitionner personnes, biens et services ?",answer:"Mobilisation générale pour la défense de la patrie",accept:["mobilisation pour la défense de la patrie","mobilisation générale"],e:"Une ordonnance décrète la mobilisation pour la défense de la patrie.",niveau:2},
+  {d:"Chronologie CNSP",q:"Quel organe d'autodéfense créé le 27 mars 2026 signifie « gardien de la patrie » ?",answer:"Domol Leydi",accept:["Domol leydi","Domol Leydi"],e:"Domol Leydi est créé comme organe d'autodéfense.",niveau:3},
+  {d:"Chronologie CNSP",q:"Quelle centrale inaugurée le 3 juin 2026 a une puissance de 40 mégawatts ?",answer:"Centrale électrique algéro-nigérienne de 40 MW",accept:["centrale algéro nigérienne","centrale de 40 mégawatts","centrale de 40 MW"],e:"La centrale électrique algéro-nigérienne de 40 MW est inaugurée le 3 juin 2026.",niveau:3},
+  {d:"Chronologie CNSP",q:"Quelle fête nationale célèbre le troisième anniversaire du CNSP le 26 juillet 2026 ?",answer:"Jour national de la souveraineté et du patriotisme",accept:["Journée nationale de la souveraineté et du patriotisme","An 3 du CNSP"],e:"Le 26 juillet 2026 est consacré à l'An 3 du CNSP.",niveau:3},
+  {d:"Chronologie CNSP",q:"Quelle attaque est repoussée contre l'aéroport de Niamey le 18 juin 2026 ?",answer:"Attaque contre l'aéroport international Diori Hamani",accept:["attaque aéroport Niamey","attaque contre l'aéroport de Niamey","aéroport de Niamey"],e:"Les forces nigériennes repoussent une attaque contre l'aéroport de Niamey.",niveau:3},
   {d:"Littérature",q:"Qui a écrit Les Soleils des indépendances ?",o:["Ahmadou Kourouma","Sembène Ousmane","Mariama Bâ","Birago Diop"],a:0,e:"Ahmadou Kourouma illustre la fonction de témoignage.",niveau:1},
   {d:"Littérature",q:"Quelle œuvre illustre la lutte des cheminots du Dakar-Niger ?",o:["Les Bouts de bois de Dieu","Une si longue lettre","Chants d'ombre","Les Contes d'Amadou Koumba"],a:0,e:"Roman engagé de Sembène Ousmane.",niveau:1},
   {d:"Géographie",q:"Quelle est la superficie du Niger ?",o:["1 267 000 km²","540 000 km²","2 380 000 km²","910 000 km²"],a:0,e:"La superficie du Niger est d'environ 1 267 000 km².",niveau:1},
@@ -1266,6 +1295,22 @@ function saveQuizProgress(){
 function quizLevelUnlocked(level){
   return level===1||(level===2&&quizProgress.passed[1]>=10)||(level===3&&quizProgress.passed[2]>=30);
 }
+function normalizeQuizAnswer(value){
+  return String(value||"")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+function quizAnswerIsCorrect(given,question){
+  const expected=normalizeQuizAnswer(question.answer);
+  const candidates=[given,...(question.accept||[])].map(normalizeQuizAnswer).filter(Boolean);
+  if(candidates.includes(expected))return true;
+  if(expected==="")return false;
+  return candidates.some(candidate=>candidate.length>=4&&
+    (expected.includes(candidate)||candidate.includes(expected)));
+}
 function renderQuiz(){
   const box=$("#quiz-box");if(!box)return;
   if(!qz){
@@ -1287,24 +1332,34 @@ function renderQuiz(){
     return;
   }
   const q=qz.qs[qz.i];
-  const feedback=qz.answered?`<div class="virtue" style="background:var(--pc);margin-top:10px"><span class="ms" style="color:var(--p)">${qz.chosen===q.a?"check_circle":"error"}</span><div><b>${qz.chosen===q.a?"Bonne réponse":"À revoir"}</b><br><span style="font-size:14px;white-space:normal;word-wrap:break-word">${esc(q.e)}</span></div></div><button class="dh-btn rip" style="margin-top:14px" onclick="nextQuiz()"><span class="ms">${qz.i+1>=qz.qs.length?"flag":"arrow_forward"}</span>${qz.i+1>=qz.qs.length?"Voir ma note":"Suivante"}</button>`:"";
-  box.innerHTML=`<div class="card" style="cursor:default;animation:none"><span class="tag c-fn">${esc(QUIZ_LEVELS[qz.level-1].label)} · ${esc(q.d)} · ${qz.i+1}/25</span><h3 style="font:900 20px Roboto;margin:12px 0 14px;white-space:normal;word-wrap:break-word">${esc(q.q)}</h3>${q.o.map((o,k)=>`<button class="quiz-opt${qz.answered&&k===q.a?" ok":qz.answered&&k===qz.chosen?" ko":""}" ${qz.answered?"disabled":""} onclick="ansQuiz(${k})">${esc(o)}</button>`).join("")}${feedback}</div>`;
+  const feedback=qz.answered?`<div class="virtue" style="background:var(--pc);margin-top:10px"><span class="ms" style="color:var(--p)">${qz.correct?"check_circle":"error"}</span><div><b>${qz.correct?"Bonne réponse":"À revoir"}</b><br><span style="font-size:14px;white-space:normal;word-wrap:break-word"><b>Réponse attendue :</b> ${esc(q.answer)}<br>${esc(q.e)}</span></div></div><button class="dh-btn rip" style="margin-top:14px" onclick="nextQuiz()"><span class="ms">${qz.i+1>=qz.qs.length?"flag":"arrow_forward"}</span>${qz.i+1>=qz.qs.length?"Voir ma note":"Suivante"}</button>`:"";
+  box.innerHTML=`<div class="card" style="cursor:default;animation:none"><span class="tag c-fn">${esc(QUIZ_LEVELS[qz.level-1].label)} · ${esc(q.d)} · ${qz.i+1}/25</span><h3 style="font:900 20px Roboto;margin:12px 0 14px;white-space:normal;word-wrap:break-word">${esc(q.q)}</h3>${qz.answered?`<div class="quiz-answer"><input class="${qz.correct?"ok":"ko"}" value="${esc(qz.chosen)}" disabled></div>`:`<form class="quiz-answer" onsubmit="submitQuizAnswer(event)"><input id="quiz-text-answer" type="text" autocomplete="off" placeholder="Écris ta réponse ici…" aria-label="Réponse" required><button class="dh-btn rip" type="submit"><span class="ms">send</span>Valider</button></form>`}${feedback}</div>`;
 }
 window.startQuiz=function(level){
   if(!quizLevelUnlocked(level))return;
   const questions=shuffle(QUIZ.filter(q=>q.niveau===level));
   if(questions.length<25){snack("Ce niveau n'a pas encore 25 questions.");return}
   const series=questions.slice(0,25).map(q=>{
-    const options=shuffle(q.o);
-    return {...q,o:options,a:options.indexOf(q.o[q.a])};
+    const answer=q.answer||q.o?.[q.a];
+    return {...q,answer,accept:Array.isArray(q.accept)?q.accept:[]};
   });
   qz={level,qs:series,i:0,score:0,answered:false,completed:false};
+  qz.qs.forEach(question=>{
+    if(!question.accept||question.accept.length===0)question.accept=[question.answer];
+  });
   saveQuizProgress();renderQuiz();
 };
-window.ansQuiz=function(k){
+window.submitQuizAnswer=function(event){
+  if(event)event.preventDefault();
   if(!qz||qz.answered||qz.completed)return;
-  const q=qz.qs[qz.i];qz.chosen=k;qz.answered=true;
-  if(k===q.a)qz.score++;
+  const input=$("#quiz-text-answer");
+  const given=input?.value.trim()||"";
+  if(!given)return snack("Écris une réponse avant de valider");
+  const q=qz.qs[qz.i];
+  qz.chosen=given;
+  qz.correct=quizAnswerIsCorrect(given,q);
+  qz.answered=true;
+  if(qz.correct)qz.score++;
   saveQuizProgress();renderQuiz();
 };
 window.nextQuiz=function(){
