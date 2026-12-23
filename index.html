@@ -237,8 +237,9 @@ textarea.ed:focus{border-color:var(--e);box-shadow:0 0 0 3px var(--pc)}
   nav.hide{transform:translate(-50%,-160%)}
   #nlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
   details.nig{margin-bottom:0}
-  #fn-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-  #fn-content .lit-part{margin-top:0}
+  #fn-content{display:grid;grid-template-columns:minmax(0,1fr)}
+  #fn-content .lit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  #fn-content .lit-part{margin-top:12px}
   .fc{height:380px}
   .dw{max-width:1000px;padding:24px 32px 130px}
   .dock{padding-bottom:24px}
@@ -1102,10 +1103,12 @@ function renderReader(){
         <span class="tag" style="background:var(--gc);color:var(--g)">📕 ${esc(f.oeuvre)}</span>
       </div>
       <button class="chip rip lit-select" onclick="speakSelection('fn-content')"><span class="ms" style="font-size:18px">record_voice_over</span>Lire la sélection</button>
-      ${renderLitText(f,"amorce","campaign","Phrase d'amorce","font-size:16px")}
-      ${renderLitText(f,"explication","lightbulb","Explication","font-size:16px")}
-      ${renderLitText(f,"exemple","menu_book","Exemple africain","font-size:16px;font-style:italic")}
-      ${renderLitText(f,"connecteur","arrow_forward","Connecteur","font-size:16px;font-weight:900")}
+      <div class="lit-grid">
+        ${renderLitText(f,"amorce","campaign","Phrase d'amorce","font-size:16px")}
+        ${renderLitText(f,"explication","lightbulb","Explication","font-size:16px")}
+        ${renderLitText(f,"exemple","menu_book","Exemple africain","font-size:16px;font-style:italic")}
+        ${renderLitText(f,"connecteur","arrow_forward","Connecteur","font-size:16px;font-weight:900")}
+      </div>
       <div class="row" style="gap:8px;margin-top:14px">
         <button class="chip rip" onclick="speak(${JSON.stringify(spoken)},this)"><span class="ms" style="font-size:18px">volume_up</span>Écouter</button>
         <button class="chip rip" onclick="copyText(${JSON.stringify(`${f.titre}\n\n${f.amorce}\n\n${f.explication}\n\n${f.exemple}\n\n${f.connecteur}\n\n— ${f.auteur}, ${f.oeuvre}`)})"><span class="ms" style="font-size:18px">content_copy</span>Copier</button>
