@@ -224,6 +224,36 @@ textarea.ed:focus{border-color:var(--e);box-shadow:0 0 0 3px var(--pc)}
 .themes button:active{transform:scale(.9)}
 .themes button.on{border-color:var(--p);box-shadow:0 0 0 3px var(--pc)}
 
+@media (min-width:900px){
+  main{max-width:1280px;margin:0 auto;padding:96px 40px 48px}
+  .scr{max-width:1120px;padding:24px 0 48px}
+  #s-home.on{min-height:calc(100dvh - 150px);padding:32px 0}
+  .main4{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .mcard{min-height:190px;padding:24px}
+  nav{top:20px;bottom:auto;width:min(720px,calc(100vw - 48px))}
+  nav button{height:52px;padding:0 16px}
+  nav button.on{flex:1.25}
+  nav .l,nav button.on .l{max-width:none;opacity:1;margin-left:8px}
+  nav.hide{transform:translate(-50%,-160%)}
+  #nlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  details.nig{margin-bottom:0}
+  #fn-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  #fn-content .lit-part{margin-top:0}
+  .fc{height:380px}
+  .dw{max-width:1000px;padding:24px 32px 130px}
+  .dock{padding-bottom:24px}
+  #s-quiz #quiz-box{max-width:900px}
+}
+
+@media (min-width:1200px){
+  .main4{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+@media (hover:hover) and (pointer:fine){
+  .mcard:hover{transform:translateY(-4px);box-shadow:0 12px 28px #0002}
+  nav button:hover:not(.on){background:var(--sc);color:var(--p)}
+}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
